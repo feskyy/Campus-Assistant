@@ -297,5 +297,6 @@
   "homeTomorrowAt": "tomorrow at {time}",
   "@homeTomorrowAt": {"placeholders": {"time": {"type": "String"}}},
   "feedOldestFirst": "Earliest first",
-  "feedNewestFirst": "Latest first"
+  "feedNewestFirst": "Latest first",
+  "firebaseStartupTimeout": "Firebase is not responding. Check your internet connection and restart the app."
 }

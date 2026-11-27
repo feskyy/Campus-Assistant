@@ -73,8 +73,11 @@ class _LoginState extends ConsumerState<LoginScreen> {
                     SizedBox(height: CampusTokens.of(context).space24),
                     if (!ready)
                       Text(
-                        ref.watch(firebaseErrorProvider) ??
-                            'Firebase не настроен. Вход недоступен.',
+                        tr(
+                          context,
+                          ref.watch(firebaseErrorProvider) ??
+                              'Firebase не настроен. Вход недоступен.',
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     if (ready) ...[

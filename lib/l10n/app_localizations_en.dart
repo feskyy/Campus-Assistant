@@ -824,4 +824,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedNewestFirst => 'Latest first';
+
+  @override
+  String get firebaseStartupTimeout =>
+      'Firebase is not responding. Check your internet connection and restart the app.';
 }

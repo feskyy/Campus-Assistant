@@ -6,9 +6,13 @@ import 'app_localizations_ru.dart';
 AppLocalizations strings(BuildContext context) =>
     AppLocalizations.of(context) ?? AppLocalizationsRu();
 
+const firebaseStartupTimeoutMessage =
+    'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.';
+
 String tr(BuildContext context, String message) {
   final l10n = strings(context);
   return switch (message) {
+    firebaseStartupTimeoutMessage => l10n.firebaseStartupTimeout,
     "Новости и события" => l10n.uiNewsAndEvents0,
     "Новости" => l10n.uiNews1,
     "События" => l10n.uiEvents2,

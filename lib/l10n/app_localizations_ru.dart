@@ -825,4 +825,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get feedNewestFirst => 'Сначала поздние';
+
+  @override
+  String get firebaseStartupTimeout =>
+      'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.';
 }

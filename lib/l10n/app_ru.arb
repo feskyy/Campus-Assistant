@@ -346,5 +346,6 @@
   "homeTomorrowAt": "завтра в {time}",
   "@homeTomorrowAt": {"placeholders": {"time": {"type": "String"}}},
   "feedOldestFirst": "Сначала ранние",
-  "feedNewestFirst": "Сначала поздние"
+  "feedNewestFirst": "Сначала поздние",
+  "firebaseStartupTimeout": "Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение."
 }

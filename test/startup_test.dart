@@ -7,6 +7,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  const timeoutMessages = {
+    'ru': 'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.',
+    'en': 'Firebase is not responding. Check your internet connection and restart the app.',
+  };
+
+  for (final entry in timeoutMessages.entries) {
+    testWidgets('Firebase timeout keeps sign-in unavailable (${entry.key})', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({'locale_code': entry.key});
+      final prefs = await SharedPreferences.getInstance();
+      final pending = Completer<String?>();
+      await tester.pumpWidget(
+        CampusBootstrap(
+          preferencesLoader: () async => prefs,
+          firebaseInitializer: () => pending.future,
+          child: const CampusAssistantApp(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 14));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text(entry.value), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.byType(FilledButton), findsNothing);
+    });
+  }
+
   testWidgets('first frame shows loading before preferences are ready', (
     tester,
   ) async {

@@ -20,9 +20,11 @@ class CampusBootstrap extends StatefulWidget {
     super.key,
     required this.child,
     this.preferencesLoader,
+    this.firebaseInitializer,
   });
   final Widget child;
   final Future<SharedPreferences> Function()? preferencesLoader;
+  final Future<String?> Function()? firebaseInitializer;
   @override
   State<CampusBootstrap> createState() => _BootstrapState();
 }
@@ -50,11 +52,11 @@ class _BootstrapState extends State<CampusBootstrap> {
         ? await HiveLocalStore.open()
         : testStoreFor(prefs);
     await migrateLegacyStorage(prefs, store);
-    final firebaseError = await initializeFirebase().timeout(
-      const Duration(seconds: 15),
-      onTimeout: () =>
-          'Firebase не отвечает. Вход недоступен; можно открыть демонстрацию.',
-    );
+    final firebaseError =
+        await (widget.firebaseInitializer ?? initializeFirebase)().timeout(
+          const Duration(seconds: 15),
+          onTimeout: () => firebaseStartupTimeoutMessage,
+        );
     return _StartupData(prefs, firebaseError, store);
   }
 

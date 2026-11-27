@@ -1645,6 +1645,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сначала поздние'**
   String get feedNewestFirst;
+
+  /// No description provided for @firebaseStartupTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.'**
+  String get firebaseStartupTimeout;
 }
 
 class _AppLocalizationsDelegate
