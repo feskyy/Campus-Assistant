@@ -1,8 +1,5 @@
-import 'dart:async';
-
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:campus_assistant/core/di/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:campus_assistant/core/data/firebase_services.dart';
 
 enum SessionMode { signedOut, demo, authenticated }
 
@@ -14,17 +11,14 @@ class AuthController extends Notifier<SessionMode> {
   @override
   SessionMode build() {
     if (!ref.watch(firebaseReadyProvider)) return SessionMode.signedOut;
-    final subscription = FirebaseAuth.instance.authStateChanges().listen((
-      user,
-    ) {
+    ref.listen(authProfileProvider, (_, user) {
       if (user != null) {
         state = SessionMode.authenticated;
       } else if (state != SessionMode.demo) {
         state = SessionMode.signedOut;
       }
     });
-    ref.onDispose(subscription.cancel);
-    return FirebaseAuth.instance.currentUser == null
+    return ref.read(authProfileProvider) == null
         ? SessionMode.signedOut
         : SessionMode.authenticated;
   }

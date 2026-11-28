@@ -1,4 +1,5 @@
 import 'package:campus_assistant/core/domain/auth_repository.dart';
+import 'package:campus_assistant/core/domain/user_repository.dart';
 export 'package:campus_assistant/core/di/auth_providers.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -11,7 +12,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final firebaseReadyProvider = Provider<bool>((ref) => false);
 final firebaseErrorProvider = Provider<String?>((ref) => null);
 Future<String?> initializeFirebase({
   bool registerMessagingHandler = true,
@@ -47,6 +47,21 @@ Future<String?> initializeFirebase({
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuth get auth => FirebaseAuth.instance;
+
+  @override
+  UserProfile? get currentUser => _toProfile(auth.currentUser);
+
+  @override
+  Stream<UserProfile?> watchUser() => auth.userChanges().map(_toProfile);
+
+  UserProfile? _toProfile(User? user) => user == null
+      ? null
+      : UserProfile(
+          uid: user.uid,
+          displayName: user.displayName,
+          email: user.email,
+        );
+
   @override
   Future<void> signIn(String email, String password) async {
     await auth.signInWithEmailAndPassword(
@@ -123,8 +138,3 @@ String authError(Object error) {
   }
   return 'Не удалось выполнить действие. Проверьте соединение и настройки Firebase.';
 }
-
-final firebaseUserProvider = StreamProvider<User?>((ref) {
-  if (!ref.watch(firebaseReadyProvider)) return Stream.value(null);
-  return FirebaseAuth.instance.userChanges();
-});

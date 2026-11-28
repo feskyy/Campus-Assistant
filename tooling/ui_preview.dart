@@ -6,7 +6,7 @@ import 'package:campus_assistant/main.dart';
 import 'package:campus_assistant/core/data/auth_state.dart';
 import 'package:campus_assistant/core/data/app_settings.dart';
 import 'package:campus_assistant/core/router/routes.dart';
-import 'package:campus_assistant/core/data/firebase_services.dart';
+import 'package:campus_assistant/core/di/auth_providers.dart';
 import 'package:campus_assistant/core/data/campus_state.dart';
 import 'package:campus_assistant/core/data/local_store.dart';
 import 'package:campus_assistant/core/di/storage_providers.dart';
@@ -37,7 +37,7 @@ void main() async {
       localStoreProvider.overrideWithValue(store),
       firebaseReadyProvider.overrideWithValue(true),
       authControllerProvider.overrideWith(PreviewSession.new),
-      firebaseUserProvider.overrideWith((ref) => Stream.value(null)),
+      authProfileProvider.overrideWithBuild((_, _) => null),
       if (previewTime != null)
         clockProvider.overrideWith((ref) => Stream.value(previewTime)),
     ],

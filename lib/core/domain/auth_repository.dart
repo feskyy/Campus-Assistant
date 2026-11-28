@@ -1,4 +1,8 @@
+import 'user_repository.dart';
+
 abstract interface class AuthRepository {
+  UserProfile? get currentUser;
+  Stream<UserProfile?> watchUser();
   Future<void> signIn(String email, String password);
   Future<void> register(String name, String email, String password);
   Future<void> google();
