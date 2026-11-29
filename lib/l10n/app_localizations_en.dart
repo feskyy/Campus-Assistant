@@ -854,6 +854,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedOldestFirst => 'Earliest first';
 
   @override
+  String get feedLoadMore => 'Load more';
+
+  @override
   String get feedNewestFirst => 'Latest first';
 
   @override

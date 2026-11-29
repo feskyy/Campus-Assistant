@@ -6,6 +6,7 @@ class FeedUiState extends ChangeNotifier {
   bool eventsTab, favoritesOnly = false, oldestFirst = false;
   String eventTag = 'Все';
   void setEventTag(String value) {
+    if (eventTag == value) return;
     eventTag = value;
     notifyListeners();
   }
@@ -16,21 +17,26 @@ class FeedUiState extends ChangeNotifier {
   }
 
   void setEvents(bool value) {
+    if (eventsTab == value) return;
     eventsTab = value;
     notifyListeners();
   }
 
   void setQuery(String value) {
-    query = value.trim().toLowerCase();
+    final normalized = value.trim().toLowerCase();
+    if (query == normalized) return;
+    query = normalized;
     notifyListeners();
   }
 
   void setCategory(String value) {
+    if (category == value) return;
     category = value;
     notifyListeners();
   }
 
   void setFavoritesOnly(bool value) {
+    if (favoritesOnly == value) return;
     favoritesOnly = value;
     notifyListeners();
   }

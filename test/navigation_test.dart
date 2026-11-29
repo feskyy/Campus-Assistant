@@ -74,12 +74,15 @@ void main() {
       expect(find.text('Удалить из избранного'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await settleCampus(tester);
+      final favoritesFilter = find
+          .widgetWithText(FilterChip, 'Избранное')
+          .hitTestable();
       await tester.scrollUntilVisible(
-        find.text('Избранное'),
+        favoritesFilter,
         -250,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('Избранное'));
+      await tester.tap(favoritesFilter);
       await settleCampus(tester);
       expect(find.text('Изменился график работы библиотеки'), findsNothing);
       await tester.scrollUntilVisible(

@@ -136,7 +136,11 @@ class ListingCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 if (source != null || image == null)
-                  CampusImage(source: source, semanticLabel: title)
+                  CampusImage(
+                    source: source,
+                    semanticLabel: title,
+                    networkCacheWidth: 1024,
+                  )
                 else
                   CampusPhoto(image: image!, semanticLabel: location),
                 Positioned(

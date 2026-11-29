@@ -356,6 +356,7 @@
   "homeTomorrowAt": "завтра в {time}",
   "@homeTomorrowAt": {"placeholders": {"time": {"type": "String"}}},
   "feedOldestFirst": "Сначала ранние",
+  "feedLoadMore": "Загрузить ещё",
   "feedNewestFirst": "Сначала поздние",
   "firebaseStartupTimeout": "Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.",
   "mapOpenGoogle": "Открыть Google Maps",

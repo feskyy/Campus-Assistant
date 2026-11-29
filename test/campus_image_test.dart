@@ -39,7 +39,7 @@ Widget host(ThemeData theme, Widget child) => MaterialApp(
 );
 void main() {
   for (final theme in [AppTheme.light, AppTheme.dark]) {
-    for (final state in ['loading', 'error', 'loaded']) {
+    for (final state in ['loading', 'error', 'loaded', 'thumbnail']) {
       testWidgets('CampusImage cached ${theme.brightness} $state', (
         tester,
       ) async {
@@ -53,6 +53,7 @@ void main() {
               source: url,
               kind: CampusImageKind.news,
               cacheManager: cache,
+              networkCacheWidth: state == 'thumbnail' ? 1024 : null,
               heroTag: 'news:preview',
             ),
           ),
@@ -76,7 +77,7 @@ void main() {
             find.byKey(const ValueKey('campus-image-loading')),
             findsNothing,
           );
-        } else if (state == 'loaded') {
+        } else if (state == 'loaded' || state == 'thumbnail') {
           final bytes = await tester.runAsync(
             () => rootBundle.load('assets/images/news/clubs.png'),
           );
@@ -88,7 +89,11 @@ void main() {
           await tester.pump();
           await tester.runAsync(
             () => precacheImage(
-              CachedNetworkImageProvider(url, cacheManager: cache),
+              ResizeImage.resizeIfNeeded(
+                state == 'thumbnail' ? 1024 : null,
+                null,
+                CachedNetworkImageProvider(url, cacheManager: cache),
+              ),
               tester.element(find.byType(CampusImage)),
             ),
           );
@@ -101,10 +106,9 @@ void main() {
             find.byKey(const ValueKey('campus-image-error')),
             findsNothing,
           );
-          expect(
-            tester.widget<RawImage>(find.byType(RawImage)).image,
-            isNotNull,
-          );
+          final image = tester.widget<RawImage>(find.byType(RawImage)).image;
+          expect(image, isNotNull);
+          if (state == 'thumbnail') expect(image!.width, 1024);
         } else {
           await tester.pump(const Duration(milliseconds: 700));
           expect(

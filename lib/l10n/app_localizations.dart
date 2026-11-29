@@ -1694,6 +1694,12 @@ abstract class AppLocalizations {
   /// **'Сначала ранние'**
   String get feedOldestFirst;
 
+  /// No description provided for @feedLoadMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё'**
+  String get feedLoadMore;
+
   /// No description provided for @feedNewestFirst.
   ///
   /// In ru, this message translates to:

@@ -857,6 +857,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedOldestFirst => 'Сначала ранние';
 
   @override
+  String get feedLoadMore => 'Загрузить ещё';
+
+  @override
   String get feedNewestFirst => 'Сначала поздние';
 
   @override

@@ -18,6 +18,7 @@ class CampusImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.aspectRatio,
     this.cacheManager,
+    this.networkCacheWidth,
   });
   final String? source;
   final CampusImageKind kind;
@@ -26,6 +27,7 @@ class CampusImage extends StatelessWidget {
   final BoxFit fit;
   final double? aspectRatio;
   final BaseCacheManager? cacheManager;
+  final int? networkCacheWidth;
   @override
   Widget build(BuildContext context) {
     final t = CampusTokens.of(context);
@@ -50,12 +52,20 @@ class CampusImage extends StatelessWidget {
         content = CachedNetworkImage(
           imageUrl: value!,
           cacheManager: cacheManager,
+          memCacheWidth: networkCacheWidth,
           fit: fit,
           fadeInDuration: t.motionDuration(context),
           placeholder: (_, _) => const _ImageShimmer(),
           errorWidget: (_, _, _) => fallback(),
-          imageBuilder: (_, provider) =>
-              Image(image: provider, fit: fit, excludeFromSemantics: true),
+          imageBuilder: (_, provider) => Image(
+            image: ResizeImage.resizeIfNeeded(
+              networkCacheWidth,
+              null,
+              provider,
+            ),
+            fit: fit,
+            excludeFromSemantics: true,
+          ),
         );
       } else {
         content = fallback();
