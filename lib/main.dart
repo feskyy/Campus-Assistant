@@ -1,7 +1,6 @@
 import 'package:campus_assistant/features/schedule/presentation/entity_detail_screen.dart';
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:campus_assistant/learning/design/design_showcase_screen.dart';
-import 'package:campus_assistant/core/di/sync_providers.dart';
 import 'package:campus_assistant/l10n/app_localizations.dart';
 import 'package:campus_assistant/core/router/routes.dart';
 import 'package:campus_assistant/core/presentation/not_found_screen.dart';
@@ -148,7 +147,6 @@ class CampusAssistantApp extends ConsumerWidget {
   const CampusAssistantApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(userSyncCoordinatorProvider);
     ref.listen(notificationRoutesProvider, (_, value) {
       value.whenData(
         (destination) => ref

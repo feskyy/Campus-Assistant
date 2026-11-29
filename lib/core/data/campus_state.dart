@@ -2,7 +2,8 @@ import 'package:campus_assistant/core/di/storage_providers.dart';
 
 import 'dart:async';
 
-import 'package:campus_assistant/core/data/app_settings.dart';
+import 'package:campus_assistant/core/di/preferences_provider.dart';
+import 'package:campus_assistant/core/di/sync_providers.dart';
 import 'package:campus_assistant/core/data/campus_repository.dart';
 import 'package:campus_assistant/features/schedule/domain/entities/lesson.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,56 +87,10 @@ final favoritesProvider = NotifierProvider<FavoritesController, Set<String>>(
 );
 
 class FavoritesController extends Notifier<Set<String>> {
-  Future<void> _pending = Future.value();
   @override
-  Set<String> build() {
-    final store = ref.watch(localStoreProvider);
-    return {
-      ...?(store.read('favorite_news_ids') as List?)?.cast<String>().map(
-        (e) => 'news:$e',
-      ),
-      ...?(store.read('favorite_event_ids') as List?)?.cast<String>().map(
-        (e) => 'event:$e',
-      ),
-    };
-  }
+  Set<String> build() =>
+      ref.watch(userDataProvider.select((snapshot) => snapshot.favorites));
 
-  Future<void> toggle(String kind, String id) {
-    final operation = _pending.then((_) => _toggle(kind, id));
-    _pending = operation.catchError((Object _) {});
-    return operation;
-  }
-
-  Future<void> replace(Set<String> values) async {
-    final store = ref.read(localStoreProvider);
-    for (final kind in ['news', 'event']) {
-      await store.write(
-        kind == 'news' ? 'favorite_news_ids' : 'favorite_event_ids',
-        values
-            .where((value) => value.startsWith('$kind:'))
-            .map((value) => value.substring(kind.length + 1))
-            .toList(),
-      );
-    }
-    if (ref.mounted) {
-      state = {...values};
-    }
-  }
-
-  Future<void> _toggle(String kind, String id) async {
-    if (!ref.mounted) return;
-    final key = '$kind:$id';
-    final next = {...state};
-    next.contains(key) ? next.remove(key) : next.add(key);
-    state = next;
-    await ref
-        .read(localStoreProvider)
-        .write(
-          kind == 'news' ? 'favorite_news_ids' : 'favorite_event_ids',
-          next
-              .where((e) => e.startsWith('$kind:'))
-              .map((e) => e.substring(kind.length + 1))
-              .toList(),
-        );
-  }
+  Future<void> toggle(String kind, String id) =>
+      ref.read(userDataProvider.notifier).toggleFavorite(kind, id);
 }

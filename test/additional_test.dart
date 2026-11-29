@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'image_test_support.dart';
 
 import 'package:campus_assistant/core/di/storage_providers.dart';
@@ -35,6 +37,7 @@ void main() {
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     );
     addTearDown(container.dispose);
+    container.read(authControllerProvider.notifier).enterDemo();
     final favorites = container.read(favoritesProvider.notifier);
     await Future.wait([
       favorites.toggle('news', 'n1'),
@@ -46,10 +49,10 @@ void main() {
       'event:e1',
       'news:n2',
     });
-    expect(container.read(localStoreProvider).read('favorite_news_ids'), [
-      'n1',
-      'n2',
-    ]);
+    final store = container.read(localStoreProvider);
+    final saved = jsonDecode(store.read('user_demo_snapshot') as String);
+    expect(saved['favorites'], ['news:n1', 'event:e1', 'news:n2']);
+    expect(store.read('favorite_news_ids'), isNull);
     expect(prefs.containsKey('favorite_news_ids'), isFalse);
     await Future.wait([
       favorites.toggle('news', 'n1'),

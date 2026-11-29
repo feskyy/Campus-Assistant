@@ -1,6 +1,11 @@
+import 'package:campus_assistant/core/di/preferences_provider.dart';
+import 'package:campus_assistant/core/di/sync_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+export 'package:campus_assistant/core/di/preferences_provider.dart'
+    show sharedPreferencesProvider;
 
 class AppSettings {
   const AppSettings({
@@ -28,9 +33,6 @@ class AppSettings {
   );
 }
 
-final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('SharedPreferences must be overridden'),
-);
 final appSettingsProvider =
     NotifierProvider<AppSettingsController, AppSettings>(
       AppSettingsController.new,
@@ -48,7 +50,7 @@ class AppSettingsController extends Notifier<AppSettings> {
         orElse: () => ThemeMode.system,
       ),
       localeCode: prefs.getString('locale_code') == 'en' ? 'en' : 'ru',
-      selectedGroup: prefs.getString('selected_group') ?? 'CS-221',
+      selectedGroup: ref.watch(userDataProvider.select((data) => data.group)),
       notificationsEnabled: prefs.getBool('notifications_enabled') ?? false,
       notificationsOwner: prefs.getString('notifications_owner') ?? '',
     );
@@ -77,10 +79,8 @@ class AppSettingsController extends Notifier<AppSettings> {
     (prefs) => prefs.setString('theme_mode', mode.name),
     (value) => value.copyWith(themeMode: mode),
   );
-  Future<void> setSelectedGroup(String group) => _save(
-    (prefs) => prefs.setString('selected_group', group),
-    (value) => value.copyWith(selectedGroup: group),
-  );
+  Future<void> setSelectedGroup(String group) =>
+      ref.read(userDataProvider.notifier).setGroup(group);
   Future<void> setNotifications(bool enabled, {required String owner}) => _save(
     (prefs) async {
       if (!await prefs.setString('notifications_owner', owner)) return false;

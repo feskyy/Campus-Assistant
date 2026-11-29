@@ -72,12 +72,14 @@ void main() {
     final first = ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     );
+    first.read(authControllerProvider.notifier).enterDemo();
     await first.read(favoritesProvider.notifier).toggle('news', 'n1');
     first.dispose();
     final second = ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     );
     addTearDown(second.dispose);
+    second.read(authControllerProvider.notifier).enterDemo();
     expect(second.read(favoritesProvider), {'news:n1'});
     await second.read(favoritesProvider.notifier).toggle('news', 'n1');
     expect(second.read(favoritesProvider), isEmpty);
@@ -86,14 +88,16 @@ void main() {
     final first = ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     );
-    first.read(appSettingsProvider.notifier).setThemeMode(ThemeMode.dark);
-    first.read(appSettingsProvider.notifier).setSelectedGroup('OTHER');
+    first.read(authControllerProvider.notifier).enterDemo();
+    await first.read(appSettingsProvider.notifier).setThemeMode(ThemeMode.dark);
+    await first.read(appSettingsProvider.notifier).setSelectedGroup('OTHER');
     await Future<void>.delayed(Duration.zero);
     first.dispose();
     final second = ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     );
     addTearDown(second.dispose);
+    second.read(authControllerProvider.notifier).enterDemo();
     expect(second.read(appSettingsProvider).themeMode, ThemeMode.dark);
     expect(second.read(appSettingsProvider).selectedGroup, 'OTHER');
   });

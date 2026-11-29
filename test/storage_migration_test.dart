@@ -2,12 +2,33 @@ import 'dart:io';
 
 import 'package:campus_assistant/core/data/campus_repository.dart';
 import 'package:campus_assistant/core/data/local_store.dart';
+import 'package:campus_assistant/core/domain/local_store.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'legacy migration keeps distinct unowned favorites in both stores',
+    () async {
+      final store = MemoryLocalStore();
+      await store.write('favorite_news_ids', ['hive-news']);
+      await store.write('favorite_event_ids', ['hive-event']);
+      SharedPreferences.setMockInitialValues({
+        'favorite_news_ids': ['preferences-news'],
+        'favorite_event_ids': ['preferences-event'],
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await migrateLegacyStorage(prefs, store);
+      await migrateLegacyStorage(prefs, store);
+
+      expect(store.read('favorite_news_ids'), ['hive-news']);
+      expect(store.read('favorite_event_ids'), ['hive-event']);
+      expect(prefs.getStringList('favorite_news_ids'), ['preferences-news']);
+      expect(prefs.getStringList('favorite_event_ids'), ['preferences-event']);
+    },
+  );
   test(
     'Hive migration preserves data, removes old keys and is idempotent',
     () async {
