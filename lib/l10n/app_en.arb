@@ -315,5 +315,18 @@
   "mapCenterCampus": "Center the map on campus",
   "mapLocateMe": "My location",
   "mapLocationDenied": "Location access was denied. Check the app or site permissions.",
-  "mapLocationUnavailable": "Could not get your location. Check that location services are enabled."
+  "mapLocationUnavailable": "Could not get your location. Check that location services are enabled.",
+  "taskPhoto": "Task photo",
+  "taskTakePhoto": "Take photo",
+  "taskRemovePhoto": "Remove photo",
+  "taskDeviceUnsupported": "Camera, sensor and battery are available in the Android app.",
+  "taskCameraDenied": "Camera access denied. Check your Android permissions.",
+  "taskCameraUnavailable": "Camera unavailable.",
+  "taskCameraTooLarge": "Photo exceeds 1 MiB. Try taking another photo.",
+  "taskDeviceLevel": "The phone is level.",
+  "taskDeviceTilted": "Level the phone for an overhead photo.",
+  "taskSensorWaiting": "Waiting for the accelerometer…",
+  "taskSensorUnavailable": "Accelerometer unavailable.",
+  "taskBattery": "Battery",
+  "taskBatteryUnavailable": "Battery level unavailable."
 }

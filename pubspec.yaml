@@ -53,6 +53,8 @@ dependencies:
   url_launcher: ^6.3.3
   google_maps_flutter: ^2.19.0
   geolocator: ^14.1.2
+  camera: ^0.12.2
+  sensors_plus: ^7.1.1
 
 dev_dependencies:
   file: ^7.0.1

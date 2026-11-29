@@ -887,4 +887,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapLocationUnavailable =>
       'Could not get your location. Check that location services are enabled.';
+
+  @override
+  String get taskPhoto => 'Task photo';
+
+  @override
+  String get taskTakePhoto => 'Take photo';
+
+  @override
+  String get taskRemovePhoto => 'Remove photo';
+
+  @override
+  String get taskDeviceUnsupported =>
+      'Camera, sensor and battery are available in the Android app.';
+
+  @override
+  String get taskCameraDenied =>
+      'Camera access denied. Check your Android permissions.';
+
+  @override
+  String get taskCameraUnavailable => 'Camera unavailable.';
+
+  @override
+  String get taskCameraTooLarge =>
+      'Photo exceeds 1 MiB. Try taking another photo.';
+
+  @override
+  String get taskDeviceLevel => 'The phone is level.';
+
+  @override
+  String get taskDeviceTilted => 'Level the phone for an overhead photo.';
+
+  @override
+  String get taskSensorWaiting => 'Waiting for the accelerometer…';
+
+  @override
+  String get taskSensorUnavailable => 'Accelerometer unavailable.';
+
+  @override
+  String get taskBattery => 'Battery';
+
+  @override
+  String get taskBatteryUnavailable => 'Battery level unavailable.';
 }

@@ -1753,6 +1753,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось получить местоположение. Проверьте, включена ли геолокация.'**
   String get mapLocationUnavailable;
+
+  /// No description provided for @taskPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото задачи'**
+  String get taskPhoto;
+
+  /// No description provided for @taskTakePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать фото'**
+  String get taskTakePhoto;
+
+  /// No description provided for @taskRemovePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фото'**
+  String get taskRemovePhoto;
+
+  /// No description provided for @taskDeviceUnsupported.
+  ///
+  /// In ru, this message translates to:
+  /// **'Съёмка, датчик и батарея доступны в приложении Android.'**
+  String get taskDeviceUnsupported;
+
+  /// No description provided for @taskCameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ к камере отклонён. Проверьте разрешения Android.'**
+  String get taskCameraDenied;
+
+  /// No description provided for @taskCameraUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера недоступна.'**
+  String get taskCameraUnavailable;
+
+  /// No description provided for @taskCameraTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото больше 1 МиБ. Попробуйте сделать новый снимок.'**
+  String get taskCameraTooLarge;
+
+  /// No description provided for @taskDeviceLevel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон горизонтален.'**
+  String get taskDeviceLevel;
+
+  /// No description provided for @taskDeviceTilted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выровняйте телефон для съёмки сверху.'**
+  String get taskDeviceTilted;
+
+  /// No description provided for @taskSensorWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получаем данные акселерометра…'**
+  String get taskSensorWaiting;
+
+  /// No description provided for @taskSensorUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Акселерометр недоступен.'**
+  String get taskSensorUnavailable;
+
+  /// No description provided for @taskBattery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряд батареи'**
+  String get taskBattery;
+
+  /// No description provided for @taskBatteryUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряд батареи недоступен.'**
+  String get taskBatteryUnavailable;
 }
 
 class _AppLocalizationsDelegate

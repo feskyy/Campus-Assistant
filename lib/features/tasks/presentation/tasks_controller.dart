@@ -45,9 +45,14 @@ class PersonalTasksController extends AsyncNotifier<List<PersonalTask>> {
     required String title,
     String notes = '',
     DateTime? dueDate,
+    String? photoBase64,
+    bool removePhoto = false,
   }) {
     final name = title.trim(), description = notes.trim();
-    if (name.isEmpty || name.length > 120 || description.length > 1000) {
+    if (name.isEmpty ||
+        name.length > 120 ||
+        description.length > 1000 ||
+        (photoBase64 != null && !isValidTaskPhoto(photoBase64))) {
       return Future.error(ArgumentError('Invalid task'));
     }
     final taskId = id ?? ref.read(taskIdProvider)();
@@ -60,6 +65,7 @@ class PersonalTasksController extends AsyncNotifier<List<PersonalTask>> {
             title: name,
             notes: description,
             dueDate: dueDate,
+            photoBase64: photoBase64,
           ),
         ];
       }
@@ -74,6 +80,8 @@ class PersonalTasksController extends AsyncNotifier<List<PersonalTask>> {
               notes: description,
               dueDate: dueDate,
               clearDueDate: dueDate == null,
+              photoBase64: photoBase64,
+              clearPhoto: removePhoto,
             )
           else
             task,

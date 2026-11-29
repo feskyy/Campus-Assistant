@@ -365,5 +365,18 @@
   "mapCenterCampus": "Центрировать карту на кампусе",
   "mapLocateMe": "Моё местоположение",
   "mapLocationDenied": "Доступ к местоположению отклонён. Проверьте разрешения приложения или сайта.",
-  "mapLocationUnavailable": "Не удалось получить местоположение. Проверьте, включена ли геолокация."
+  "mapLocationUnavailable": "Не удалось получить местоположение. Проверьте, включена ли геолокация.",
+  "taskPhoto": "Фото задачи",
+  "taskTakePhoto": "Сделать фото",
+  "taskRemovePhoto": "Удалить фото",
+  "taskDeviceUnsupported": "Съёмка, датчик и батарея доступны в приложении Android.",
+  "taskCameraDenied": "Доступ к камере отклонён. Проверьте разрешения Android.",
+  "taskCameraUnavailable": "Камера недоступна.",
+  "taskCameraTooLarge": "Фото больше 1 МиБ. Попробуйте сделать новый снимок.",
+  "taskDeviceLevel": "Телефон горизонтален.",
+  "taskDeviceTilted": "Выровняйте телефон для съёмки сверху.",
+  "taskSensorWaiting": "Получаем данные акселерометра…",
+  "taskSensorUnavailable": "Акселерометр недоступен.",
+  "taskBattery": "Заряд батареи",
+  "taskBatteryUnavailable": "Заряд батареи недоступен."
 }

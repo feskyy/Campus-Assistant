@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:campus_assistant/core/di/task_providers.dart';
@@ -7,6 +10,7 @@ import 'package:campus_assistant/l10n/ui_text.dart';
 import 'package:campus_assistant/shared/widgets/ui/ui.dart' as ui;
 
 import '../domain/personal_task.dart';
+import 'task_camera_screen.dart';
 
 Future<void> editPersonalTask(
   BuildContext context, {
@@ -259,6 +263,43 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
   late final title = TextEditingController(text: widget.task?.title);
   late final notes = TextEditingController(text: widget.task?.notes);
   late DateTime? date = widget.task?.dueDate ?? widget.day;
+  late Uint8List? photo = switch (widget.task?.photoBase64) {
+    final encoded? => base64Decode(encoded),
+    null => null,
+  };
+  late final String? owner;
+  bool ownerChanged = false;
+
+  @override
+  void initState() {
+    super.initState();
+    owner = ref.read(tasksOwnerProvider);
+  }
+
+  Future<void> openCamera() async {
+    FocusScope.of(context).unfocus();
+    final bytes = await showDialog<Uint8List>(
+      context: context,
+      builder: (dialogContext) => Consumer(
+        builder: (context, ref, _) {
+          ref.listen(tasksOwnerProvider, (previous, next) {
+            if (next != owner &&
+                ModalRoute.of(dialogContext)?.isCurrent == true) {
+              Navigator.pop(dialogContext);
+            }
+          });
+          return const Dialog.fullscreen(child: TaskCameraScreen());
+        },
+      ),
+    );
+    if (bytes != null &&
+        mounted &&
+        !ownerChanged &&
+        owner == ref.read(tasksOwnerProvider)) {
+      setState(() => photo = bytes);
+    }
+  }
+
   bool busy = false;
   String? error;
   @override
@@ -269,7 +310,11 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
   }
 
   Future<void> save() async {
-    if (!form.currentState!.validate()) return;
+    if (ownerChanged ||
+        owner != ref.read(tasksOwnerProvider) ||
+        !form.currentState!.validate()) {
+      return;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -282,6 +327,8 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
             title: title.text,
             notes: notes.text,
             dueDate: date,
+            photoBase64: photo == null ? null : base64Encode(photo!),
+            removePhoto: photo == null,
           );
       if (mounted) Navigator.pop(context);
     } catch (_) {
@@ -294,6 +341,15 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
   @override
   Widget build(BuildContext context) {
     final t = CampusTokens.of(context), l = strings(context);
+    ref.listen(tasksOwnerProvider, (_, next) {
+      if (next != owner && !ownerChanged) {
+        setState(() {
+          ownerChanged = true;
+          photo = null;
+          error = l.tasksSaveError;
+        });
+      }
+    });
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
@@ -313,6 +369,12 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
                         widget.task == null ? l.tasksNew : l.tasksEdit,
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('task-open-camera'),
+                      tooltip: l.taskPhoto,
+                      onPressed: busy || ownerChanged ? null : openCamera,
+                      icon: const Icon(Icons.camera_alt_outlined),
                     ),
                     IconButton(
                       tooltip: l.mapClose,
@@ -382,9 +444,23 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
                   ),
                   SizedBox(height: t.space16),
                 ],
+                if (photo case final bytes?) ...[
+                  Image.memory(
+                    bytes,
+                    key: const ValueKey('task-photo-preview'),
+                    height: 110,
+                    fit: BoxFit.contain,
+                    semanticLabel: l.taskPhoto,
+                    errorBuilder: (_, _, _) => Text(l.taskCameraUnavailable),
+                  ),
+                  TextButton(
+                    onPressed: busy ? null : () => setState(() => photo = null),
+                    child: Text(l.taskRemovePhoto),
+                  ),
+                ],
                 FilledButton(
                   key: const ValueKey('task-save-button'),
-                  onPressed: busy ? null : save,
+                  onPressed: busy || ownerChanged ? null : save,
                   child: Text(busy ? l.tasksSaving : tr(context, 'Сохранить')),
                 ),
               ],

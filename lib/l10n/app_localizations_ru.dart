@@ -889,4 +889,46 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get mapLocationUnavailable =>
       'Не удалось получить местоположение. Проверьте, включена ли геолокация.';
+
+  @override
+  String get taskPhoto => 'Фото задачи';
+
+  @override
+  String get taskTakePhoto => 'Сделать фото';
+
+  @override
+  String get taskRemovePhoto => 'Удалить фото';
+
+  @override
+  String get taskDeviceUnsupported =>
+      'Съёмка, датчик и батарея доступны в приложении Android.';
+
+  @override
+  String get taskCameraDenied =>
+      'Доступ к камере отклонён. Проверьте разрешения Android.';
+
+  @override
+  String get taskCameraUnavailable => 'Камера недоступна.';
+
+  @override
+  String get taskCameraTooLarge =>
+      'Фото больше 1 МиБ. Попробуйте сделать новый снимок.';
+
+  @override
+  String get taskDeviceLevel => 'Телефон горизонтален.';
+
+  @override
+  String get taskDeviceTilted => 'Выровняйте телефон для съёмки сверху.';
+
+  @override
+  String get taskSensorWaiting => 'Получаем данные акселерометра…';
+
+  @override
+  String get taskSensorUnavailable => 'Акселерометр недоступен.';
+
+  @override
+  String get taskBattery => 'Заряд батареи';
+
+  @override
+  String get taskBatteryUnavailable => 'Заряд батареи недоступен.';
 }
