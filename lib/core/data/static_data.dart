@@ -5,6 +5,8 @@ import 'package:campus_assistant/features/schedule/domain/entities/subject.dart'
 import 'package:campus_assistant/features/profile/domain/entities/teacher.dart';
 import 'package:campus_assistant/features/map/domain/entities/building.dart';
 
+import 'package:campus_assistant/features/schedule/domain/entities/study_group.dart';
+
 import 'demo_content.dart';
 
 /// Fictional demonstration records. No real university integration.
@@ -32,6 +34,9 @@ class StaticData {
   static final List<Building> buildings = _rows('buildings')
       .map(Building.fromJson)
       .toList();
+  static final List<StudyGroup> groups = List.unmodifiable(
+    _rows('groups').map(StudyGroup.fromJson),
+  );
   static List<Lesson> lessonsForWeekday(int weekday) =>
       lessons.where((lesson) => lesson.weekday == weekday).toList()
         ..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));

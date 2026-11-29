@@ -24,6 +24,13 @@ void main() {
       final repository = CampusRepository(prefs: prefs, baseUrl: url, dio: dio);
       final data = await repository.load();
       expect(data.origin, CampusDataOrigin.demoApi);
+      expect(data.lessons, hasLength(161));
+      expect(data.groups, hasLength(16));
+      expect(
+        data.groups!.singleWhere((group) => group.code == 'CS-221').toJson(),
+        {'id': 'cs-221', 'code': 'CS-221', 'programCode': 'CS', 'year': 2},
+      );
+      expect(repository.cached()!.groups, hasLength(16));
       expect(data.lessons.map((e) => e.group), contains('CS-221'));
       expect(data.news.length, greaterThanOrEqualTo(8));
       expect(data.news.first.body.length, greaterThan(500));

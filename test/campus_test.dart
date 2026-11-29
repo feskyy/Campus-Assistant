@@ -104,7 +104,8 @@ void main() {
   test('demo source is explicit and does not need network', () async {
     final data = await CampusRepository(prefs: prefs, baseUrl: '').load();
     expect(data.origin, CampusDataOrigin.bundledDemo);
-    expect(data.lessons, isNotEmpty);
+    expect(data.lessons, hasLength(161));
+    expect(data.groups, hasLength(16));
   });
   test('real HTTP JSON is cached and available when server stops', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -114,6 +115,7 @@ void main() {
         '/schedule' => StaticData.lessons.map((e) => e.toJson()).toList(),
         '/news' => StaticData.news.map((e) => e.toJson()).toList(),
         '/events' => StaticData.events.map((e) => e.toJson()).toList(),
+        '/groups' => StaticData.groups.map((e) => e.toJson()).toList(),
         _ => [],
       };
       request.response.headers.contentType = ContentType.json;
@@ -131,11 +133,19 @@ void main() {
     final online = await repository.load();
     expect(online.origin, CampusDataOrigin.api);
     expect(repository.cached()!.news.length, StaticData.news.length);
+    final cached = repository.cached()!;
+    expect(cached.groups, hasLength(16));
+    expect(cached.cachedAt, isNotNull);
     await server.close(force: true);
     final offline = await repository.load();
     expect(offline.origin, CampusDataOrigin.cachedApi);
     expect(offline.refreshFailed, isTrue);
     expect(offline.lessons.length, online.lessons.length);
+    expect(
+      offline.groups!.map((group) => group.toJson()),
+      online.groups!.map((group) => group.toJson()),
+    );
+    expect(offline.cachedAt, cached.cachedAt);
   });
   test('network error without cache never silently returns demo', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -148,9 +158,18 @@ void main() {
   });
 
   for (final (label, headers, expected) in [
-    ('all demo', ['demo', 'demo', 'demo'], CampusDataOrigin.demoApi),
-    ('mixed missing', ['demo', null, 'demo'], CampusDataOrigin.api),
-    ('unknown marker', ['demo', 'unknown', 'demo'], CampusDataOrigin.api),
+    ('all demo', ['demo', 'demo', 'demo', 'demo'], CampusDataOrigin.demoApi),
+    ('mixed missing', ['demo', null, 'demo', 'demo'], CampusDataOrigin.api),
+    (
+      'mixed group marker',
+      ['demo', 'demo', 'demo', 'api'],
+      CampusDataOrigin.api,
+    ),
+    (
+      'unknown marker',
+      ['demo', 'unknown', 'demo', 'demo'],
+      CampusDataOrigin.api,
+    ),
   ]) {
     test('HTTP source classification: $label', () async {
       const base = 'https://campus.example.test';
@@ -164,6 +183,7 @@ void main() {
               '/schedule',
               '/news',
               '/events',
+              '/groups',
             ].indexOf(options.uri.path);
             final marker = index < 0 ? null : headers[index];
             handler.resolve(

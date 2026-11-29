@@ -78,6 +78,7 @@ class CampusRepository implements CampusDataSource {
         subjects: StaticData.subjects,
         teachers: StaticData.teachers,
         buildings: StaticData.buildings,
+        groups: StaticData.groups,
         origin: CampusDataOrigin.bundledDemo,
       );
     }
@@ -91,10 +92,19 @@ class CampusRepository implements CampusDataSource {
           '/subjects',
           '/teachers',
           '/buildings',
+          '/groups',
         ].map((path) async {
           try {
-            return await _dio.get<Object?>('$root$path');
+            return await _dio.get<Object?>(
+              '$root$path',
+              options: path == '/groups'
+                  ? Options(receiveDataWhenStatusError: false)
+                  : null,
+            );
           } on DioException catch (error) {
+            if (path == '/groups' && error.response?.statusCode == 404) {
+              return null;
+            }
             // Catalogs are optional for older three-endpoint backends.
             if (['/subjects', '/teachers', '/buildings'].contains(path) &&
                 error.response?.statusCode == 404) {
@@ -107,21 +117,22 @@ class CampusRepository implements CampusDataSource {
           }
         }),
       );
-      final isDemo = responses
-          .take(3)
-          .every(
+      final groupsResponse = responses[6];
+      final isDemo =
+          [responses[0]!, responses[1]!, responses[2]!, ?groupsResponse].every(
             (response) => switch (response.headers['X-Campus-Data-Source']) {
               ['demo'] => true,
               _ => false,
             },
           );
       final data = CampusData.fromJson({
-        'lessons': responses[0].data,
-        'news': responses[1].data,
-        'events': responses[2].data,
-        'subjects': responses[3].data,
-        'teachers': responses[4].data,
-        'buildings': responses[5].data,
+        'lessons': responses[0]!.data,
+        'news': responses[1]!.data,
+        'events': responses[2]!.data,
+        'subjects': responses[3]!.data,
+        'teachers': responses[4]!.data,
+        'buildings': responses[5]!.data,
+        if (groupsResponse != null) 'groups': groupsResponse.data,
       }, isDemo ? CampusDataOrigin.demoApi : CampusDataOrigin.api);
       await store.write(
         _cacheKey,

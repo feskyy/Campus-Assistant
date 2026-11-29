@@ -10,7 +10,7 @@ DATA = json.loads(Path(__file__).with_name("campus_demo.json").read_text(encodin
 def response_data(path):
     if path == "/health":
         return {"status": "ok", "source": "demo", "universityData": False}
-    return DATA.get(path.lstrip("/")) if path in {"/schedule", "/news", "/events", "/subjects", "/teachers", "/buildings"} else None
+    return DATA.get(path.lstrip("/")) if path in {"/schedule", "/news", "/events", "/subjects", "/teachers", "/buildings", "/groups"} else None
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):

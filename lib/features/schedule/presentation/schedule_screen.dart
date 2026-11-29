@@ -50,8 +50,7 @@ class _ScheduleState extends ConsumerState<ScheduleScreen> {
       body: PageBody(
         child: DataView(
           builder: (data) {
-            final groups = {group, ...data.lessons.map((e) => e.group)}.toList()
-              ..sort();
+            final groups = {group, ...data.knownGroupCodes}.toList()..sort();
             final lessons = lessonsForDay(data.lessons, selectedDay, group);
             return RefreshIndicator(
               onRefresh: () => ref.read(campusDataProvider.notifier).refresh(),

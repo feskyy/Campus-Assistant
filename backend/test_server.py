@@ -30,6 +30,23 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(response.headers["X-Campus-Data-Source"], "demo")
                 self.assertIsInstance(json.load(response), list)
 
+    def test_groups_match_fixture_and_existing_response_headers(self):
+        fixture = json.loads(
+            Path(__file__).with_name("campus_demo.json").read_text(encoding="utf-8")
+        )
+        with urlopen(self.base + "/schedule", timeout=5) as schedule:
+            self.assertEqual(json.load(schedule), fixture["schedule"])
+            self.assertEqual(len(fixture["schedule"]), 161)
+            with urlopen(self.base + "/groups", timeout=5) as groups:
+                self.assertEqual(groups.status, 200)
+                catalog = json.load(groups)
+                self.assertEqual(len(catalog), 16)
+                self.assertEqual(catalog, fixture["groups"])
+                for header in ("Content-Type", "Access-Control-Allow-Origin",
+                               "Access-Control-Expose-Headers", "X-Campus-Data-Source"):
+                    self.assertIsNotNone(schedule.headers[header])
+                    self.assertEqual(groups.headers[header], schedule.headers[header])
+
     def test_rich_content_counts_and_references(self):
         data = {}
         for resource in ["schedule", "news", "events", "subjects", "teachers", "buildings"]:
