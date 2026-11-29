@@ -40,6 +40,30 @@
     </div>
   </div>
   <noscript>Для запуска Campus Assistant включите JavaScript в браузере.</noscript>
+  <script>
+    let campusMapsLoad;
+    window.loadCampusGoogleMaps = (key) => {
+      campusMapsLoad ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => reject(new Error('Maps load timed out')), 12000);
+        const fail = () => {
+          clearTimeout(timeout);
+          reject(new Error('Maps unavailable'));
+        };
+        window.campusMapsReady = () => {
+          clearTimeout(timeout);
+          resolve(true);
+        };
+        window.gm_authFailure = fail;
+        script.onerror = fail;
+        const query = new URLSearchParams({ key, loading: 'async', callback: 'campusMapsReady' });
+        script.src = 'https://maps.googleapis.com/maps/api/js?' + query;
+        script.async = true;
+        document.head.append(script);
+      }).catch(() => false);
+      return campusMapsLoad;
+    };
+  </script>
   <script src="flutter_bootstrap.js" async onerror="document.getElementById('startup-status').textContent='Не удалось загрузить приложение. Повторите загрузку.';document.getElementById('startup-retry').hidden=false;document.getElementById('startup-progress').hidden=true;"></script>
 </body>
 </html>

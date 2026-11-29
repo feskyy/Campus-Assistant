@@ -11,6 +11,7 @@ import 'package:campus_assistant/core/utils/date_format.dart';
 import 'package:campus_assistant/features/map/domain/entities/building.dart';
 import 'package:campus_assistant/features/map/domain/entities/room.dart';
 import 'package:campus_assistant/features/map/domain/room_schedule.dart';
+import 'package:campus_assistant/features/map/presentation/google_campus_map.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
 import 'package:campus_assistant/shared/widgets/data_view.dart';
 import 'package:campus_assistant/shared/widgets/page_body.dart';
@@ -114,12 +115,35 @@ class _MapState extends ConsumerState<MapScreen> {
     );
   }
 
+  Future<void> openGoogleMap(CampusData data) async {
+    final building = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => Dialog.fullscreen(
+        child: GoogleCampusMap(
+          data: data,
+          onBuildingDetails: (id) => Navigator.pop(dialogContext, id),
+        ),
+      ),
+    );
+    if (mounted && building != null) showBuilding(data, building);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CampusTokens.of(context), l = strings(context);
     final now = ref.watch(clockProvider).asData?.value ?? DateTime.now();
+    final campus = ref.watch(campusDataProvider).asData?.value;
     return Scaffold(
-      appBar: AppBar(title: Text(l.navMap)),
+      appBar: AppBar(
+        title: Text(l.navMap),
+        actions: [
+          IconButton(
+            tooltip: l.mapOpenGoogle,
+            onPressed: campus == null ? null : () => openGoogleMap(campus),
+            icon: const Icon(Icons.map_outlined),
+          ),
+        ],
+      ),
       body: PageBody(
         maxWidth: t.wideBreakpoint + t.space24,
         child: DataView(

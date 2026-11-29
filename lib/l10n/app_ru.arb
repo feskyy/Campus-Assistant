@@ -357,5 +357,12 @@
   "@homeTomorrowAt": {"placeholders": {"time": {"type": "String"}}},
   "feedOldestFirst": "Сначала ранние",
   "feedNewestFirst": "Сначала поздние",
-  "firebaseStartupTimeout": "Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение."
+  "firebaseStartupTimeout": "Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.",
+  "mapOpenGoogle": "Открыть Google Maps",
+  "mapGoogleUnavailable": "Google Maps недоступна. Вернитесь к схеме кампуса.",
+  "mapDemoCoordinates": "Координаты корпусов демонстрационные.",
+  "mapCenterCampus": "Центрировать карту на кампусе",
+  "mapLocateMe": "Моё местоположение",
+  "mapLocationDenied": "Доступ к местоположению отклонён. Проверьте разрешения приложения или сайта.",
+  "mapLocationUnavailable": "Не удалось получить местоположение. Проверьте, включена ли геолокация."
 }

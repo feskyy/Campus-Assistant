@@ -859,4 +859,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get firebaseStartupTimeout =>
       'Firebase is not responding. Check your internet connection and restart the app.';
+
+  @override
+  String get mapOpenGoogle => 'Open Google Maps';
+
+  @override
+  String get mapGoogleUnavailable =>
+      'Google Maps is unavailable. Return to the campus plan.';
+
+  @override
+  String get mapDemoCoordinates =>
+      'Building coordinates are for demonstration.';
+
+  @override
+  String get mapCenterCampus => 'Center the map on campus';
+
+  @override
+  String get mapLocateMe => 'My location';
+
+  @override
+  String get mapLocationDenied =>
+      'Location access was denied. Check the app or site permissions.';
+
+  @override
+  String get mapLocationUnavailable =>
+      'Could not get your location. Check that location services are enabled.';
 }

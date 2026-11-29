@@ -61,6 +61,9 @@ tooling/node_modules/
 **/GoogleService-Info.plist
 **/firebase_options.dart
 
+# Local browser key for Google Maps.
+/maps-config.json
+
 # Credentials and signing material.
 .env
 .env.*

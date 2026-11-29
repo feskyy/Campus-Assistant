@@ -1705,6 +1705,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.'**
   String get firebaseStartupTimeout;
+
+  /// No description provided for @mapOpenGoogle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть Google Maps'**
+  String get mapOpenGoogle;
+
+  /// No description provided for @mapGoogleUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Google Maps недоступна. Вернитесь к схеме кампуса.'**
+  String get mapGoogleUnavailable;
+
+  /// No description provided for @mapDemoCoordinates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Координаты корпусов демонстрационные.'**
+  String get mapDemoCoordinates;
+
+  /// No description provided for @mapCenterCampus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Центрировать карту на кампусе'**
+  String get mapCenterCampus;
+
+  /// No description provided for @mapLocateMe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моё местоположение'**
+  String get mapLocateMe;
+
+  /// No description provided for @mapLocationDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ к местоположению отклонён. Проверьте разрешения приложения или сайта.'**
+  String get mapLocationDenied;
+
+  /// No description provided for @mapLocationUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить местоположение. Проверьте, включена ли геолокация.'**
+  String get mapLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

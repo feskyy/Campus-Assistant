@@ -862,4 +862,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get firebaseStartupTimeout =>
       'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.';
+
+  @override
+  String get mapOpenGoogle => 'Открыть Google Maps';
+
+  @override
+  String get mapGoogleUnavailable =>
+      'Google Maps недоступна. Вернитесь к схеме кампуса.';
+
+  @override
+  String get mapDemoCoordinates => 'Координаты корпусов демонстрационные.';
+
+  @override
+  String get mapCenterCampus => 'Центрировать карту на кампусе';
+
+  @override
+  String get mapLocateMe => 'Моё местоположение';
+
+  @override
+  String get mapLocationDenied =>
+      'Доступ к местоположению отклонён. Проверьте разрешения приложения или сайта.';
+
+  @override
+  String get mapLocationUnavailable =>
+      'Не удалось получить местоположение. Проверьте, включена ли геолокация.';
 }
