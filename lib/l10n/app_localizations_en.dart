@@ -39,6 +39,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownDate => 'unknown date';
 
   @override
+  String cachedDate(String date) {
+    return 'Cached data from $date';
+  }
+
+  @override
+  String get sourceBundledDemo => 'Bundled demo data · not university data';
+
+  @override
+  String get sourceDemoApi =>
+      'Demo data from the REST API · not university data';
+
+  @override
+  String get sourceApi => 'API data';
+
+  @override
+  String get sourceCachedDemoApi =>
+      'Cached demo data from the REST API · not university data';
+
+  @override
+  String get sourceCachedApi => 'Cached API data';
+
+  @override
+  String get sourceDemoLabel => 'Demo data · sample content';
+
+  @override
+  String get sourceCachedDemoLabel => 'Demo data · saved on this device';
+
+  @override
+  String get sourceRefreshFailed => 'Could not refresh. Showing cached data.';
+
+  @override
   String get notFound => 'Not found';
 
   @override

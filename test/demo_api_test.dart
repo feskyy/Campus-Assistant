@@ -23,7 +23,7 @@ void main() {
       );
       final repository = CampusRepository(prefs: prefs, baseUrl: url, dio: dio);
       final data = await repository.load();
-      expect(data.source, contains('Демонстрационные данные REST API'));
+      expect(data.origin, CampusDataOrigin.demoApi);
       expect(data.lessons.map((e) => e.group), contains('CS-221'));
       expect(data.news.length, greaterThanOrEqualTo(8));
       expect(data.news.first.body.length, greaterThan(500));
@@ -39,7 +39,7 @@ void main() {
       expect(data.buildings.every((item) => item.rooms.length >= 6), isTrue);
       expect(data.news.first.imageUrl, startsWith('assets/images/news/'));
       expect(data.events, isNotEmpty);
-      expect(repository.cached()!.source, contains('демонстрационные'));
+      expect(repository.cached()!.origin, CampusDataOrigin.cachedDemoApi);
     },
     skip: url.isEmpty
         ? 'Start backend/server.py and pass --dart-define=CAMPUS_TEST_API=http://127.0.0.1:8085'

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:campus_assistant/core/data/auth_state.dart';
 import 'package:campus_assistant/core/data/campus_repository.dart';
 import 'package:campus_assistant/core/data/campus_state.dart';
 import 'package:campus_assistant/core/data/static_data.dart';
+import 'package:campus_assistant/core/domain/local_store.dart';
 import 'package:campus_assistant/features/schedule/domain/entities/lesson.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +99,7 @@ void main() {
   });
   test('demo source is explicit and does not need network', () async {
     final data = await CampusRepository(prefs: prefs, baseUrl: '').load();
-    expect(data.source, contains('демонстрационные'));
+    expect(data.origin, CampusDataOrigin.bundledDemo);
     expect(data.lessons, isNotEmpty);
   });
   test('real HTTP JSON is cached and available when server stops', () async {
@@ -123,12 +125,12 @@ void main() {
     );
     final repository = CampusRepository(prefs: prefs, baseUrl: base, dio: dio);
     final online = await repository.load();
-    expect(online.source, 'Данные API');
+    expect(online.origin, CampusDataOrigin.api);
     expect(repository.cached()!.news.length, StaticData.news.length);
     await server.close(force: true);
     final offline = await repository.load();
-    expect(offline.source, 'Сохранённые данные API');
-    expect(offline.warning, isNotNull);
+    expect(offline.origin, CampusDataOrigin.cachedApi);
+    expect(offline.refreshFailed, isTrue);
     expect(offline.lessons.length, online.lessons.length);
   });
   test('network error without cache never silently returns demo', () async {
@@ -140,10 +142,194 @@ void main() {
       throwsFormatException,
     );
   });
+
+  for (final (label, headers, expected) in [
+    ('all demo', ['demo', 'demo', 'demo'], CampusDataOrigin.demoApi),
+    ('mixed missing', ['demo', null, 'demo'], CampusDataOrigin.api),
+    ('unknown marker', ['demo', 'unknown', 'demo'], CampusDataOrigin.api),
+  ]) {
+    test('HTTP source classification: $label', () async {
+      const base = 'https://campus.example.test';
+      final store = MemoryLocalStore();
+      final dio = Dio();
+      addTearDown(dio.close);
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final index = [
+              '/schedule',
+              '/news',
+              '/events',
+            ].indexOf(options.uri.path);
+            final marker = index < 0 ? null : headers[index];
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: <Object?>[],
+                headers: Headers.fromMap({
+                  if (marker != null) 'X-Campus-Data-Source': [marker],
+                }),
+              ),
+            );
+          },
+        ),
+      );
+      final repository = CampusRepository(
+        prefs: prefs,
+        baseUrl: base,
+        store: store,
+        dio: dio,
+      );
+      expect((await repository.load()).origin, expected);
+      final isDemo = expected == CampusDataOrigin.demoApi;
+      final raw = jsonDecode(store.read('campus_cache_v1:$base') as String);
+      expect(raw['_origin'], isDemo ? 'demo_api' : 'api');
+      expect(raw['_source'], isNull);
+      final cache = repository.cached()!;
+      expect(
+        cache.origin,
+        isDemo ? CampusDataOrigin.cachedDemoApi : CampusDataOrigin.cachedApi,
+      );
+      expect(cache.refreshFailed, isFalse);
+      expect(cache.cachedAt, isNotNull);
+    });
+  }
+
+  test(
+    'cache origin prefers stable metadata and tolerates legacy metadata',
+    () async {
+      const base = 'https://campus.example.test';
+      const key = 'campus_cache_v1:$base';
+      const legacyDemo =
+          'Демонстрационные данные REST API — не данные университета';
+      final store = MemoryLocalStore();
+      final repository = CampusRepository(
+        prefs: prefs,
+        baseUrl: base,
+        store: store,
+      );
+      for (final (metadata, expected) in [
+        ({'_origin': 'api', '_source': legacyDemo}, CampusDataOrigin.cachedApi),
+        (
+          {'_origin': 'demo_api', '_source': 'Данные API'},
+          CampusDataOrigin.cachedDemoApi,
+        ),
+        ({'_source': legacyDemo}, CampusDataOrigin.cachedDemoApi),
+        (
+          {'_origin': 'future_type', '_source': legacyDemo},
+          CampusDataOrigin.cachedDemoApi,
+        ),
+        (
+          {'_origin': 4, '_source': false, '_cachedAt': []},
+          CampusDataOrigin.cachedApi,
+        ),
+        (
+          {'_source': 'Данные API', '_cachedAt': 'invalid'},
+          CampusDataOrigin.cachedApi,
+        ),
+        (<String, Object?>{}, CampusDataOrigin.cachedApi),
+      ]) {
+        await store.write(
+          key,
+          jsonEncode({'lessons': [], 'news': [], 'events': [], ...metadata}),
+        );
+        expect(repository.cached()!.origin, expected, reason: '$metadata');
+        expect(repository.cached()!.cachedAt, isNull);
+      }
+      for (final invalid in [7, '{', '[]', '{"lessons":{}}']) {
+        await store.write(key, invalid);
+        expect(repository.cached(), isNull, reason: '$invalid');
+        expect(store.read(key), invalid);
+      }
+    },
+  );
+
+  test(
+    'offline-first demo cache survives failure and clears warning on recovery',
+    () async {
+      const base = 'https://campus.example.test';
+      final store = MemoryLocalStore();
+      await store.write(
+        'campus_cache_v1:$base',
+        '{"lessons":[],"news":[],"events":[],"_origin":"demo_api",'
+            '"_cachedAt":"2026-10-14T10:30:00Z"}',
+      );
+      var network = Completer<bool>();
+      final dio = Dio();
+      addTearDown(dio.close);
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) async {
+            if (await network.future) {
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: <Object?>[],
+                  headers: Headers.fromMap({
+                    'X-Campus-Data-Source': ['demo'],
+                  }),
+                ),
+              );
+            } else {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.connectionError,
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final repository = CampusRepository(
+        prefs: prefs,
+        baseUrl: base,
+        store: store,
+        dio: dio,
+      );
+      final container = ProviderContainer(
+        overrides: [campusRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      final failed = Completer<CampusData>();
+      container.listen(campusDataProvider, (_, next) {
+        final data = next.asData?.value;
+        if (data != null && data.refreshFailed) failed.complete(data);
+      });
+      final initial = await container.read(campusDataProvider.future);
+      expect(initial.origin, CampusDataOrigin.cachedDemoApi);
+      expect(initial.cachedAt, DateTime.utc(2026, 10, 14, 10, 30));
+      expect(initial.refreshFailed, isFalse);
+      network.complete(false);
+      final offline = await failed.future;
+      expect(offline.origin, CampusDataOrigin.cachedDemoApi);
+      expect(offline.cachedAt, initial.cachedAt);
+
+      network = Completer<bool>();
+      final refresh = container.read(campusDataProvider.notifier).refresh();
+      expect(
+        container.read(campusDataProvider).requireValue.origin,
+        CampusDataOrigin.cachedDemoApi,
+      );
+      expect(
+        container.read(campusDataProvider).requireValue.refreshFailed,
+        isFalse,
+      );
+      network.complete(true);
+      await refresh;
+      final fresh = container.read(campusDataProvider).requireValue;
+      expect(fresh.origin, CampusDataOrigin.demoApi);
+      expect(fresh.refreshFailed, isFalse);
+    },
+  );
+
   test('invalid JSON shape rejected', () {
     expect(
-      () =>
-          CampusData.fromJson({'lessons': {}, 'news': [], 'events': []}, 'API'),
+      () => CampusData.fromJson({
+        'lessons': {},
+        'news': [],
+        'events': [],
+      }, CampusDataOrigin.api),
       throwsFormatException,
     );
   });

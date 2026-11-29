@@ -39,6 +39,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unknownDate => 'неизвестной даты';
 
   @override
+  String cachedDate(String date) {
+    return 'Сохранённые данные от $date';
+  }
+
+  @override
+  String get sourceBundledDemo =>
+      'Локальные демонстрационные данные — не данные университета';
+
+  @override
+  String get sourceDemoApi =>
+      'Демонстрационные данные REST API — не данные университета';
+
+  @override
+  String get sourceApi => 'Данные API';
+
+  @override
+  String get sourceCachedDemoApi =>
+      'Сохранённые демонстрационные данные REST API — не данные университета';
+
+  @override
+  String get sourceCachedApi => 'Сохранённые данные API';
+
+  @override
+  String get sourceDemoLabel => 'Демо-данные · учебный пример';
+
+  @override
+  String get sourceCachedDemoLabel => 'Демо-данные · сохранены на устройстве';
+
+  @override
+  String get sourceRefreshFailed =>
+      'Обновление не удалось. Показан сохранённый кэш.';
+
+  @override
   String get notFound => 'Не найдено';
 
   @override

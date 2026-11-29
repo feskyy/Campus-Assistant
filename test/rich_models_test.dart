@@ -194,19 +194,19 @@ void main() {
         subjects: StaticData.subjects,
         teachers: StaticData.teachers,
         buildings: StaticData.buildings,
-        source: 'demo',
+        origin: CampusDataOrigin.demoApi,
       );
       final decoded = CampusData.fromJson(
         (jsonDecode(jsonEncode(original.toJson())) as Map)
             .cast<String, Object?>(),
-        'cache',
+        CampusDataOrigin.cachedDemoApi,
       );
       expect(decoded.toJson(), original.toJson());
       final old = CampusData.fromJson({
         'lessons': [],
         'news': [],
         'events': [],
-      }, 'old cache');
+      }, CampusDataOrigin.cachedApi);
       expect(old.subjects, isEmpty);
       expect(old.teachers, isEmpty);
       expect(old.buildings, isEmpty);

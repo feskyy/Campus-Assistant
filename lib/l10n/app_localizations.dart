@@ -152,6 +152,60 @@ abstract class AppLocalizations {
   /// **'неизвестной даты'**
   String get unknownDate;
 
+  /// No description provided for @cachedDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранённые данные от {date}'**
+  String cachedDate(String date);
+
+  /// No description provided for @sourceBundledDemo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальные демонстрационные данные — не данные университета'**
+  String get sourceBundledDemo;
+
+  /// No description provided for @sourceDemoApi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демонстрационные данные REST API — не данные университета'**
+  String get sourceDemoApi;
+
+  /// No description provided for @sourceApi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные API'**
+  String get sourceApi;
+
+  /// No description provided for @sourceCachedDemoApi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранённые демонстрационные данные REST API — не данные университета'**
+  String get sourceCachedDemoApi;
+
+  /// No description provided for @sourceCachedApi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранённые данные API'**
+  String get sourceCachedApi;
+
+  /// No description provided for @sourceDemoLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-данные · учебный пример'**
+  String get sourceDemoLabel;
+
+  /// No description provided for @sourceCachedDemoLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-данные · сохранены на устройстве'**
+  String get sourceCachedDemoLabel;
+
+  /// No description provided for @sourceRefreshFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление не удалось. Показан сохранённый кэш.'**
+  String get sourceRefreshFailed;
+
   /// No description provided for @notFound.
   ///
   /// In ru, this message translates to:

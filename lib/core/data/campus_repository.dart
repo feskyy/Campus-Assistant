@@ -39,19 +39,27 @@ class CampusRepository implements CampusDataSource {
   String get _cacheKey => 'campus_cache_v1:$baseUrl';
   @override
   CampusData? cached() {
-    final raw = store.read(_cacheKey) as String?;
-    if (raw == null) return null;
+    final raw = store.read(_cacheKey);
+    if (raw is! String) return null;
     try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final origin = switch (json['_origin']) {
+        'demo_api' => CampusDataOrigin.cachedDemoApi,
+        'api' => CampusDataOrigin.cachedApi,
+        // Only legacy cache entries use a display string as metadata.
+        _ =>
+          json['_source'] ==
+                  'Демонстрационные данные REST API — не данные университета'
+              ? CampusDataOrigin.cachedDemoApi
+              : CampusDataOrigin.cachedApi,
+      };
       return CampusData.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
-        (jsonDecode(raw) as Map<String, dynamic>)['_source'] ==
-                'Демонстрационные данные REST API — не данные университета'
-            ? 'Сохранённые демонстрационные данные REST API — не данные университета'
-            : 'Сохранённые данные API',
-        cachedAt: DateTime.tryParse(
-          (jsonDecode(raw) as Map<String, Object?>)['_cachedAt'] as String? ??
-              '',
-        ),
+        json,
+        origin,
+        cachedAt: switch (json['_cachedAt']) {
+          final String date => DateTime.tryParse(date),
+          _ => null,
+        },
       );
     } on FormatException {
       return null;
@@ -70,7 +78,7 @@ class CampusRepository implements CampusDataSource {
         subjects: StaticData.subjects,
         teachers: StaticData.teachers,
         buildings: StaticData.buildings,
-        source: 'Локальные демонстрационные данные — не данные университета',
+        origin: CampusDataOrigin.bundledDemo,
       );
     }
     try {
@@ -99,45 +107,34 @@ class CampusRepository implements CampusDataSource {
           }
         }),
       );
-      final data = CampusData.fromJson(
-        {
-          'lessons': responses[0].data,
-          'news': responses[1].data,
-          'events': responses[2].data,
-          'subjects': responses[3].data,
-          'teachers': responses[4].data,
-          'buildings': responses[5].data,
-        },
-        responses
-                .take(3)
-                .every((e) => e.headers.value('X-Campus-Data-Source') == 'demo')
-            ? 'Демонстрационные данные REST API — не данные университета'
-            : 'Данные API',
-      );
+      final isDemo = responses
+          .take(3)
+          .every(
+            (response) => switch (response.headers['X-Campus-Data-Source']) {
+              ['demo'] => true,
+              _ => false,
+            },
+          );
+      final data = CampusData.fromJson({
+        'lessons': responses[0].data,
+        'news': responses[1].data,
+        'events': responses[2].data,
+        'subjects': responses[3].data,
+        'teachers': responses[4].data,
+        'buildings': responses[5].data,
+      }, isDemo ? CampusDataOrigin.demoApi : CampusDataOrigin.api);
       await store.write(
         _cacheKey,
         jsonEncode({
           ...data.toJson(),
-          '_source': data.source,
+          '_origin': isDemo ? 'demo_api' : 'api',
           '_cachedAt': DateTime.now().toUtc().toIso8601String(),
         }),
       );
       return data;
     } catch (error) {
       final cache = cached();
-      if (cache != null) {
-        return CampusData(
-          lessons: cache.lessons,
-          news: cache.news,
-          events: cache.events,
-          subjects: cache.subjects,
-          teachers: cache.teachers,
-          buildings: cache.buildings,
-          source: cache.source,
-          cachedAt: cache.cachedAt,
-          warning: 'Обновление не удалось. Показан сохранённый кэш.',
-        );
-      }
+      if (cache != null) return cache.withRefreshFailed(true);
       if (error is DioException) {
         throw mapNetworkError(error);
       }

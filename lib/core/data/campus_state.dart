@@ -38,7 +38,11 @@ class CampusController extends AsyncNotifier<CampusData> {
 
   Future<void> refresh() async {
     final previous = state.asData?.value;
-    if (previous == null) state = const AsyncLoading();
+    if (previous == null) {
+      state = const AsyncLoading();
+    } else if (previous.refreshFailed) {
+      state = AsyncData(previous.withRefreshFailed(false));
+    }
     final result = await AsyncValue.guard(
       ref.read(campusRepositoryProvider).load,
     );

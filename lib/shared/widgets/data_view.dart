@@ -1,9 +1,8 @@
 import 'package:campus_assistant/shared/widgets/ui/ui.dart' as ui;
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
-import 'package:campus_assistant/l10n/app_localizations.dart';
 import 'package:campus_assistant/core/data/campus_state.dart';
-import 'package:campus_assistant/core/data/campus_repository.dart';
+import 'package:campus_assistant/core/domain/campus_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -95,11 +94,23 @@ class SourceNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final demo = data.source.toLowerCase().contains('демонстрацион');
-    final cached = data.source.contains('Сохранённые');
-    final label = demo
-        ? 'Демо-данные · ${cached ? 'сохранены на устройстве' : 'учебный пример'}'
-        : data.source;
+    final l = strings(context);
+    final cached = data.origin.isCached;
+    final description = switch (data.origin) {
+      CampusDataOrigin.bundledDemo => l.sourceBundledDemo,
+      CampusDataOrigin.demoApi => l.sourceDemoApi,
+      CampusDataOrigin.api => l.sourceApi,
+      CampusDataOrigin.cachedDemoApi => l.sourceCachedDemoApi,
+      CampusDataOrigin.cachedApi => l.sourceCachedApi,
+    };
+    final label = switch (data.origin) {
+      CampusDataOrigin.bundledDemo ||
+      CampusDataOrigin.demoApi => l.sourceDemoLabel,
+      CampusDataOrigin.cachedDemoApi => l.sourceCachedDemoLabel,
+      CampusDataOrigin.api || CampusDataOrigin.cachedApi => description,
+    };
+    final cachedDate =
+        data.cachedAt?.toLocal().toString().split('.').first ?? l.unknownDate;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -128,7 +139,7 @@ class SourceNotice extends StatelessWidget {
                   context: context,
                   builder: (dialogContext) => AlertDialog(
                     title: Text(tr(context, 'Источник данных')),
-                    content: Text(data.source),
+                    content: Text(description),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialogContext),
@@ -142,16 +153,13 @@ class SourceNotice extends StatelessWidget {
           ),
           if (cached)
             Text(
-              (AppLocalizations.of(context)?.offline(
-                    data.cachedAt?.toLocal().toString().split('.').first ??
-                        (AppLocalizations.of(context)?.unknownDate ??
-                            'неизвестной даты'),
-                  )) ??
-                  'Нет сети · данные от неизвестной даты',
+              data.refreshFailed
+                  ? l.offline(cachedDate)
+                  : l.cachedDate(cachedDate),
             ),
-          if (data.warning != null)
+          if (data.refreshFailed)
             Text(
-              data.warning!,
+              l.sourceRefreshFailed,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: scheme.error),
             ),

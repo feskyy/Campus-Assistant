@@ -5,16 +5,26 @@ import 'package:campus_assistant/features/feed/domain/entities/campus_event.dart
 import 'package:campus_assistant/features/feed/domain/entities/news_item.dart';
 import 'package:campus_assistant/features/schedule/domain/entities/lesson.dart';
 
+enum CampusDataOrigin {
+  bundledDemo,
+  demoApi,
+  api,
+  cachedDemoApi,
+  cachedApi;
+
+  bool get isCached => this == cachedDemoApi || this == cachedApi;
+}
+
 class CampusData {
   const CampusData({
     required this.lessons,
     required this.news,
     required this.events,
-    required this.source,
+    required this.origin,
     this.subjects = const [],
     this.teachers = const [],
     this.buildings = const [],
-    this.warning,
+    this.refreshFailed = false,
     this.cachedAt,
   });
   final List<Lesson> lessons;
@@ -23,9 +33,22 @@ class CampusData {
   final List<Subject> subjects;
   final List<Teacher> teachers;
   final List<Building> buildings;
-  final String source;
-  final String? warning;
+  final CampusDataOrigin origin;
+  final bool refreshFailed;
   final DateTime? cachedAt;
+
+  CampusData withRefreshFailed(bool value) => CampusData(
+    lessons: lessons,
+    news: news,
+    events: events,
+    subjects: subjects,
+    teachers: teachers,
+    buildings: buildings,
+    origin: origin,
+    cachedAt: cachedAt,
+    refreshFailed: value,
+  );
+
   Map<String, dynamic> toJson() => {
     'lessons': lessons.map((e) => e.toJson()).toList(),
     'news': news.map((e) => e.toJson()).toList(),
@@ -36,8 +59,7 @@ class CampusData {
   };
   factory CampusData.fromJson(
     Map<String, dynamic> json,
-    String source, {
-    String? warning,
+    CampusDataOrigin origin, {
     DateTime? cachedAt,
   }) => CampusData(
     lessons: _list(json['lessons']).map(Lesson.fromJson).toList(),
@@ -52,8 +74,7 @@ class CampusData {
     buildings: json['buildings'] == null
         ? []
         : _list(json['buildings']).map(Building.fromJson).toList(),
-    source: source,
-    warning: warning,
+    origin: origin,
     cachedAt: cachedAt,
   );
   static List<Map<String, dynamic>> _list(dynamic value) {
