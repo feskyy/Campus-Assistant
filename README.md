@@ -183,6 +183,18 @@ flutter gen-l10n
 
 Ручная проверка на устройстве не заменяется этими тестами. Открытие почтового клиента и внешней карты проверено через fake-адаптер, фактическое поведение зависит от установленных приложений.
 
+### Сквозные тесты и покрытие
+
+Запустите Android-эмулятор или подключите телефон, найдите его идентификатор через `flutter devices` и выполните:
+
+```powershell
+flutter test integration_test -d <android-device-id>
+```
+
+Сценарии открывают интерфейс Campus Assistant, включают демо-сессию через контроллер и используют каталог из приложения и отдельное хранилище в памяти. Firebase для них не требуется.
+
+При запущенном Python API выполните `flutter test --coverage --dart-define=CAMPUS_TEST_API=http://127.0.0.1:8085`. Отчёт сохраняется в `coverage/lcov.info`. Покрытие строк рассчитывается как сумма `LH` (выполненные строки), делённая на сумму `LF` (строки в отчёте). В CI этот файл доступен как `campus-assistant-coverage`. Сквозные тесты на Android запускаются отдельно.
+
 ### CI в GitHub Actions
 
 [Campus Assistant CI](.github/workflows/ci.yml) запускается на каждый push и pull request. Runner использует Flutter 3.47.7, проверяет форматирование и анализ, запускает Python-тесты и полный Flutter-набор с локальным демонстрационным API. После успешных проверок он собирает Android debug APK. В GitHub откройте **Actions → Campus Assistant CI → нужный запуск → Artifacts** и скачайте `campus-assistant-debug-apk`. Артефакт хранится 7 дней.

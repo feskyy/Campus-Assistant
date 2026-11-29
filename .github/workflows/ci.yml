@@ -68,10 +68,18 @@ jobs:
             exit 1
           fi
 
-          if ! flutter test --reporter expanded --dart-define="CAMPUS_TEST_API=$api_url"; then
+          if ! flutter test --reporter expanded --coverage --dart-define="CAMPUS_TEST_API=$api_url"; then
             cat "$api_log"
             exit 1
           fi
+
+      - name: Upload line coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: campus-assistant-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Install Android SDK packages
         run: |
