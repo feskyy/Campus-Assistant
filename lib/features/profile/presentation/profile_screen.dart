@@ -111,40 +111,39 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                         onPressed: busy
                             ? null
                             : () async {
-                                final controller = TextEditingController(
-                                  text: user.displayName,
-                                );
+                                final initialName = user.displayName ?? '';
+                                var draft = initialName;
                                 final name = await showDialog<String>(
                                   context: context,
                                   builder: (dialogContext) => AlertDialog(
-                                    title: Text(tr(context, 'Имя')),
-                                    content: TextField(
-                                      controller: controller,
+                                    title: Text(tr(dialogContext, 'Имя')),
+                                    content: TextFormField(
+                                      initialValue: initialName,
+                                      onChanged: (value) => draft = value,
                                       maxLength: 100,
                                     ),
                                     actions: [
                                       TextButton(
                                         onPressed: () =>
                                             Navigator.pop(dialogContext),
-                                        child: Text(tr(context, 'Отмена')),
+                                        child: Text(
+                                          tr(dialogContext, 'Отмена'),
+                                        ),
                                       ),
                                       TextButton(
                                         onPressed: () {
-                                          if (controller.text
-                                              .trim()
-                                              .isNotEmpty) {
-                                            Navigator.pop(
-                                              dialogContext,
-                                              controller.text.trim(),
-                                            );
+                                          final value = draft.trim();
+                                          if (value.isNotEmpty) {
+                                            Navigator.pop(dialogContext, value);
                                           }
                                         },
-                                        child: Text(tr(context, 'Сохранить')),
+                                        child: Text(
+                                          tr(dialogContext, 'Сохранить'),
+                                        ),
                                       ),
                                     ],
                                   ),
                                 );
-                                controller.dispose();
                                 if (name != null && mounted) {
                                   await perform(() async {
                                     await users.updateName(user.uid, name);

@@ -7,7 +7,10 @@ import 'package:campus_assistant/core/data/notifications.dart';
 import 'package:campus_assistant/core/di/firebase_providers.dart';
 import 'package:campus_assistant/core/domain/user_repository.dart';
 import 'package:campus_assistant/core/domain/notification_repository.dart';
+import 'package:campus_assistant/features/profile/presentation/profile_screen.dart';
+import 'package:campus_assistant/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +62,48 @@ void main() {
     expect(repository.currentUser!.displayName, 'Новое имя');
     expect(await repository.watchName('alice').first, 'Новое имя');
   });
+  testWidgets(
+    'saving a focused name safely closes the dialog and updates profile',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'locale_code': 'en'});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = FakeUserRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authControllerProvider.overrideWith(SignedInController.new),
+            userRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ProfileScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Edit name'));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, '  Updated name  ');
+      await tester.tap(find.widgetWithText(TextButton, 'Save'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(repository.currentUser!.displayName, 'Updated name');
+      expect(find.text('Updated name'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
   test('notification providers use fakes and enforce owner setting', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
