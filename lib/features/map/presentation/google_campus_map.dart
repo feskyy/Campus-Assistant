@@ -1,20 +1,14 @@
 import 'package:campus_assistant/core/domain/campus_data.dart';
 import 'package:campus_assistant/features/map/data/map_platform.dart';
+import 'package:campus_assistant/features/map/domain/demo_map_positions.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-// Sample positions for the bundled demo IDs. Building.x/y are plan offsets.
-const _demoPositions = {
-  'main': LatLng(51.12848, 71.43044),
-  'technology': LatLng(51.12914, 71.43248),
-  'library': LatLng(51.12759, 71.43156),
-  'sport': LatLng(51.12868, 71.42870),
-};
-const _campusCamera = CameraPosition(
-  target: LatLng(51.12848, 71.43044),
-  zoom: 15.5,
+final _campusCamera = CameraPosition(
+  target: LatLng(almauPosition.$1, almauPosition.$2),
+  zoom: almauZoom,
 );
 
 class GoogleCampusMap extends ConsumerStatefulWidget {
@@ -34,7 +28,6 @@ class GoogleCampusMap extends ConsumerStatefulWidget {
 class _GoogleCampusMapState extends ConsumerState<GoogleCampusMap> {
   GoogleMapController? _controller;
   LatLng? _location;
-  String? _selectedId;
   bool _locating = false;
   LocationFailure? _failure;
 
@@ -73,18 +66,10 @@ class _GoogleCampusMapState extends ConsumerState<GoogleCampusMap> {
   Widget build(BuildContext context) {
     final l = strings(context);
     final availability = ref.watch(googleMapsAvailableProvider);
-    final demo = switch (widget.data.origin) {
-      CampusDataOrigin.bundledDemo ||
-      CampusDataOrigin.demoApi ||
-      CampusDataOrigin.cachedDemoApi => true,
-      _ => false,
-    };
+    final demo = hasDemoMapPositions(widget.data.origin);
     final mappedBuildings = widget.data.buildings
-        .where((building) => demo && _demoPositions.containsKey(building.id))
+        .where((building) => demo && building.id == almauBuildingId)
         .toList();
-    final selected = mappedBuildings
-        .where((b) => b.id == _selectedId)
-        .firstOrNull;
     final location = _location;
     return Scaffold(
       appBar: AppBar(title: const Text('Google Maps')),
@@ -105,7 +90,7 @@ class _GoogleCampusMapState extends ConsumerState<GoogleCampusMap> {
                       horizontal: 16,
                       vertical: 8,
                     ),
-                    child: Text(l.mapDemoCoordinates),
+                    child: Text(l.mapAlmauLocation),
                   ),
                   Expanded(
                     child: GoogleMap(
@@ -116,13 +101,16 @@ class _GoogleCampusMapState extends ConsumerState<GoogleCampusMap> {
                         for (final building in mappedBuildings)
                           Marker(
                             markerId: MarkerId(building.id),
-                            position: _demoPositions[building.id]!,
-                            infoWindow: InfoWindow(
-                              title: building.name,
-                              snippet: l.mapDemoCoordinates,
+                            position: LatLng(
+                              almauPosition.$1,
+                              almauPosition.$2,
                             ),
-                            onTap: () =>
-                                setState(() => _selectedId = building.id),
+                            infoWindow: InfoWindow(
+                              title: 'AlmaU',
+                              snippet: l.mapAlmauLocation,
+                            ),
+                            consumeTapEvents: true,
+                            onTap: () => widget.onBuildingDetails(building.id),
                           ),
                         if (location != null)
                           Marker(
@@ -159,12 +147,6 @@ class _GoogleCampusMapState extends ConsumerState<GoogleCampusMap> {
                               : const Icon(Icons.my_location),
                           label: Text(l.mapLocateMe),
                         ),
-                        if (selected != null)
-                          TextButton(
-                            onPressed: () =>
-                                widget.onBuildingDetails(selected.id),
-                            child: Text(selected.name),
-                          ),
                       ],
                     ),
                   ),

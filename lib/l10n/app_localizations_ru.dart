@@ -867,6 +867,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.';
 
   @override
+  String get mapOpenOsm => 'Открыть OpenStreetMap';
+
+  @override
+  String get mapTilesFailed =>
+      'Часть карты не загрузилась. Открыть план кампуса.';
+
+  @override
+  String get mapAvailabilityUnknown => 'Недостаточно данных расписания';
+
+  @override
   String get mapOpenGoogle => 'Открыть Google Maps';
 
   @override
@@ -874,7 +884,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Google Maps недоступна. Вернитесь к схеме кампуса.';
 
   @override
-  String get mapDemoCoordinates => 'Координаты корпусов демонстрационные.';
+  String get mapAlmauLocation =>
+      'AlmaU — Алматы, ул. Розыбакиева, 227. Остальные корпуса доступны на схеме.';
 
   @override
   String get mapCenterCampus => 'Центрировать карту на кампусе';

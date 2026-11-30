@@ -10,6 +10,7 @@ import 'package:campus_assistant/core/data/app_settings.dart';
 import 'package:campus_assistant/core/data/auth_state.dart';
 import 'package:campus_assistant/core/data/campus_state.dart';
 import 'package:campus_assistant/core/data/static_data.dart';
+import 'package:campus_assistant/core/domain/campus_data.dart';
 import 'package:campus_assistant/core/router/routes.dart';
 import 'package:campus_assistant/features/map/domain/entities/building.dart';
 import 'package:campus_assistant/features/map/domain/entities/room.dart';
@@ -17,10 +18,20 @@ import 'package:campus_assistant/features/map/domain/room_schedule.dart';
 import 'package:campus_assistant/features/schedule/domain/entities/lesson.dart';
 import 'package:campus_assistant/main.dart';
 
+class _MapRepository implements CampusDataSource {
+  _MapRepository(this.data);
+  CampusData data;
+  @override
+  CampusData? cached() => null;
+  @override
+  Future<CampusData> load() async => data;
+}
+
 Future<ProviderContainer> openMap(
   WidgetTester tester,
   ThemeMode mode, {
   Stream<DateTime>? clock,
+  CampusDataSource? repository,
 }) async {
   SharedPreferences.setMockInitialValues({'theme_mode': mode.name});
   final prefs = await SharedPreferences.getInstance();
@@ -28,6 +39,8 @@ Future<ProviderContainer> openMap(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        if (repository != null)
+          campusRepositoryProvider.overrideWithValue(repository),
         clockProvider.overrideWith(
           (ref) => clock ?? Stream.value(DateTime(2026, 10, 12, 9, 30)),
         ),
@@ -126,6 +139,79 @@ void main() {
     );
   });
 
+  test(
+    'empty, unmatched and incomplete timetables cannot prove availability',
+    () {
+      final now = DateTime(2026, 10, 12, 10, 30);
+      for (final lessons in <List<Lesson>>[
+        [],
+        [lesson('elsewhere', buildingId: 'other')],
+      ]) {
+        final schedule = RoomSchedule(
+          building: building,
+          room: room,
+          lessons: lessons,
+          now: now,
+        );
+        expect(schedule.availability, RoomAvailability.unknown);
+        expect(schedule.isFree, isFalse);
+      }
+      final incomplete = RoomSchedule(
+        building: building,
+        room: room,
+        lessons: [lesson('known')],
+        now: now,
+        hasAllGroups: false,
+      );
+      expect(incomplete.availability, RoomAvailability.unknown);
+      final adjacent = RoomSchedule(
+        building: building,
+        room: room,
+        lessons: [lesson('ended'), lesson('started', start: 630, end: 720)],
+        now: now,
+      );
+      expect(adjacent.current.map((lesson) => lesson.id), ['started']);
+    },
+  );
+
+  testWidgets(
+    'cached occupied room updates when the repository returns an empty timetable',
+    (tester) async {
+      CampusData snapshot(CampusDataOrigin origin, List<Lesson> lessons) =>
+          CampusData(
+            origin: origin,
+            lessons: lessons,
+            news: [],
+            events: [],
+            buildings: StaticData.buildings,
+          );
+      final repository = _MapRepository(
+        snapshot(CampusDataOrigin.cachedDemoApi, [
+          lesson('cached-lesson', group: 'CS-222'),
+        ]),
+      );
+      final container = await openMap(
+        tester,
+        ThemeMode.light,
+        repository: repository,
+      );
+      await revealRoom(tester, 'room:main:214');
+      await tester.tap(find.byKey(const ValueKey('room:main:214')));
+      await settleCampus(tester);
+
+      final info = find.byKey(const ValueKey('map-room-info'));
+      Finder status(String text) =>
+          find.descendant(of: info, matching: find.text(text));
+      expect(status('Сейчас идёт занятие'), findsOneWidget);
+      repository.data = snapshot(CampusDataOrigin.demoApi, []);
+      await container.read(campusDataProvider.notifier).refresh();
+      await settleCampus(tester);
+      expect(status('Недостаточно данных расписания'), findsOneWidget);
+      expect(status('Свободна по расписанию'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     for (final size in [const Size(320, 640), const Size(1280, 800)]) {
       testWidgets(
@@ -170,10 +256,7 @@ void main() {
             find.byKey(const ValueKey('building-info:main')),
             findsOneWidget,
           );
-          expect(
-            find.text(StaticData.buildings.first.address!),
-            findsOneWidget,
-          );
+          expect(find.text('г. Алматы, ул. Розыбакиева, 227'), findsOneWidget);
           await tester.tap(find.byTooltip('Закрыть'));
           await settleCampus(tester);
           await tester.tap(find.byKey(const ValueKey('map-expand-button')));

@@ -1,3 +1,4 @@
+import 'package:campus_assistant/features/map/domain/demo_map_positions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:campus_assistant/features/map/domain/entities/building.dart';
 import 'package:campus_assistant/features/map/domain/entities/room.dart';
 import 'package:campus_assistant/features/map/domain/room_schedule.dart';
 import 'package:campus_assistant/features/map/presentation/google_campus_map.dart';
+import 'package:campus_assistant/features/map/presentation/osm_campus_map.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
 import 'package:campus_assistant/shared/widgets/data_view.dart';
 import 'package:campus_assistant/shared/widgets/page_body.dart';
@@ -115,6 +117,28 @@ class _MapState extends ConsumerState<MapScreen> {
     );
   }
 
+  Future<void> openOsmMap(CampusData data) async {
+    final choice = await showDialog<({String? building, bool offline})>(
+      context: context,
+      builder: (dialogContext) => Dialog.fullscreen(
+        child: OsmCampusMap(
+          data: data,
+          onBuildingDetails: (id) =>
+              Navigator.pop(dialogContext, (building: id, offline: false)),
+          onOfflinePlan: () =>
+              Navigator.pop(dialogContext, (building: null, offline: true)),
+          onGoogleMap: () => openGoogleMap(data),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice.offline) {
+      expand(data);
+    } else if (choice.building case final id?) {
+      showBuilding(data, id);
+    }
+  }
+
   Future<void> openGoogleMap(CampusData data) async {
     final building = await showDialog<String>(
       context: context,
@@ -138,8 +162,8 @@ class _MapState extends ConsumerState<MapScreen> {
         title: Text(l.navMap),
         actions: [
           IconButton(
-            tooltip: l.mapOpenGoogle,
-            onPressed: campus == null ? null : () => openGoogleMap(campus),
+            tooltip: l.mapOpenOsm,
+            onPressed: campus == null ? null : () => openOsmMap(campus),
             icon: const Icon(Icons.map_outlined),
           ),
         ],
@@ -164,6 +188,7 @@ class _MapState extends ConsumerState<MapScreen> {
               return const NotFoundContent();
             }
             final query = search.text.toLowerCase().trim();
+            final hasAllGroups = hasTimetableForAllGroups(data);
             final entries =
                 <({Building building, Room room, RoomSchedule schedule})>[];
             for (final b in data.buildings.where(
@@ -174,6 +199,7 @@ class _MapState extends ConsumerState<MapScreen> {
                   building: b,
                   room: room,
                   lessons: data.lessons,
+                  hasAllGroups: hasAllGroups,
                   now: now,
                 );
                 final haystack =
@@ -411,7 +437,7 @@ class _RoomTile extends StatelessWidget {
           ],
           SizedBox(height: t.space16),
           _Availability(schedule: schedule),
-          if (!schedule.isFree) ...[
+          if (schedule.current.isNotEmpty) ...[
             SizedBox(height: t.space8),
             Text(
               schedule.current.map((lesson) => lesson.subject).join(' · '),
@@ -440,18 +466,18 @@ class _Availability extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          schedule.isFree
-              ? Icons.check_circle_outline_rounded
-              : Icons.schedule_rounded,
-          color: schedule.isFree ? t.readableSupportive : t.accent,
-        ),
+        Icon(switch (schedule.availability) {
+          RoomAvailability.free => Icons.check_circle_outline_rounded,
+          RoomAvailability.occupied => Icons.schedule_rounded,
+          RoomAvailability.unknown => Icons.help_outline_rounded,
+        }, color: schedule.isFree ? t.readableSupportive : t.accent),
         SizedBox(width: t.space8),
         Expanded(
-          child: Text(
-            schedule.isFree ? l.mapFree : l.mapOccupied,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          child: Text(switch (schedule.availability) {
+            RoomAvailability.free => l.mapFree,
+            RoomAvailability.occupied => l.mapOccupied,
+            RoomAvailability.unknown => l.mapAvailabilityUnknown,
+          }, style: Theme.of(context).textTheme.titleSmall),
         ),
       ],
     );
@@ -547,9 +573,14 @@ class _RoomInfo extends ConsumerWidget {
       building: building,
       room: room,
       lessons: live.lessons,
+      hasAllGroups: hasTimetableForAllGroups(live),
       now: now,
     );
     final t = CampusTokens.of(context), l = strings(context);
+    final address =
+        verifiedCampusAddress(live.origin, building.id) ??
+        building.address ??
+        building.name;
     void openLesson(String id) {
       final router = GoRouter.of(context);
       Navigator.pop(context);
@@ -636,12 +667,8 @@ class _RoomInfo extends ConsumerWidget {
         ui.PillButton(
           label: l.routeRoom,
           icon: Icons.near_me_rounded,
-          onPressed: () => openEntityLink(
-            context,
-            ref,
-            addressDirections(building.address ?? building.name),
-            building.address ?? building.name,
-          ),
+          onPressed: () =>
+              openEntityLink(context, ref, addressDirections(address), address),
         ),
       ],
     );
@@ -667,15 +694,24 @@ class _BuildingInfo extends ConsumerWidget {
     final b = live.buildings.where((b) => b.id == id).firstOrNull;
     if (b == null) return const NotFoundContent();
     final t = CampusTokens.of(context), l = strings(context);
-    final free = b.rooms
-        .where(
-          (r) => RoomSchedule(
+    final hasAllGroups = hasTimetableForAllGroups(live);
+    final address = verifiedCampusAddress(live.origin, b.id) ?? b.address;
+    final availability = b.rooms
+        .map(
+          (room) => RoomSchedule(
             building: b,
-            room: r,
+            room: room,
             lessons: live.lessons,
             now: now,
-          ).isFree,
+            hasAllGroups: hasAllGroups,
+          ).availability,
         )
+        .toList();
+    final free = availability
+        .where((status) => status == RoomAvailability.free)
+        .length;
+    final unknown = availability
+        .where((status) => status == RoomAvailability.unknown)
         .length;
     return Column(
       key: ValueKey('building-info:$id'),
@@ -690,10 +726,7 @@ class _BuildingInfo extends ConsumerWidget {
           ui.CampusImage(source: b.photoUrl, kind: ui.CampusImageKind.building),
           SizedBox(height: t.space24),
         ],
-        if (b.address != null) ...[
-          Text(b.address!),
-          SizedBox(height: t.space16),
-        ],
+        if (address != null) ...[Text(address), SizedBox(height: t.space16)],
         Wrap(
           spacing: t.space16,
           runSpacing: t.space8,
@@ -704,9 +737,13 @@ class _BuildingInfo extends ConsumerWidget {
         ),
         SizedBox(height: t.space16),
         Text(
-          '${l.mapFreeCount}: $free / ${b.rooms.length}',
+          unknown == b.rooms.length
+              ? l.mapAvailabilityUnknown
+              : '${l.mapFreeCount}: $free / ${b.rooms.length - unknown}',
           style: Theme.of(context).textTheme.titleSmall,
         ),
+        if (unknown > 0 && unknown < b.rooms.length)
+          Text('${l.mapAvailabilityUnknown}: $unknown'),
         if (!compact && b.description != null) ...[
           SizedBox(height: t.space16),
           Text(b.description!),
@@ -725,8 +762,8 @@ class _BuildingInfo extends ConsumerWidget {
           onPressed: () => openEntityLink(
             context,
             ref,
-            addressDirections(b.address ?? b.name),
-            b.address ?? b.name,
+            addressDirections(address ?? b.name),
+            address ?? b.name,
           ),
         ),
         SizedBox(height: t.space16),

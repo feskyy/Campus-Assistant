@@ -124,7 +124,10 @@ void main() {
         await tester.tap(find.text('Маршрут'));
         await settleCampus(tester);
         expect(links.calls.last.host, 'www.google.com');
-        expect(links.calls.last.queryParameters['destination'], isNotEmpty);
+        expect(
+          links.calls.last.queryParameters['destination'],
+          'г. Алматы, ул. Розыбакиева, 227',
+        );
         expect(find.byType(AlertDialog), findsOneWidget);
         await tester.tap(find.text('Понятно'));
         await settleCampus(tester);

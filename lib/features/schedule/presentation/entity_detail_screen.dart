@@ -1,3 +1,4 @@
+import 'package:campus_assistant/features/map/domain/demo_map_positions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -242,6 +243,10 @@ class EntityDetailScreen extends ConsumerWidget {
               final building = data.buildings
                   .where((b) => b.id == item.buildingId)
                   .firstOrNull;
+              final routeAddress =
+                  verifiedCampusAddress(data.origin, building?.id) ??
+                  building?.address ??
+                  item.building;
               final room = building?.rooms
                   .where((r) => r.number == item.room)
                   .firstOrNull;
@@ -336,10 +341,8 @@ class EntityDetailScreen extends ConsumerWidget {
                             onPressed: () => openEntityLink(
                               context,
                               ref,
-                              addressDirections(
-                                building?.address ?? item.building,
-                              ),
-                              building?.address ?? item.building,
+                              addressDirections(routeAddress),
+                              routeAddress,
                             ),
                           ),
                         ],

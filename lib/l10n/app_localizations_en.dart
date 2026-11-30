@@ -864,6 +864,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Firebase is not responding. Check your internet connection and restart the app.';
 
   @override
+  String get mapOpenOsm => 'Open OpenStreetMap';
+
+  @override
+  String get mapTilesFailed =>
+      'Some map tiles are unavailable. Open the campus plan.';
+
+  @override
+  String get mapAvailabilityUnknown => 'Insufficient timetable data';
+
+  @override
   String get mapOpenGoogle => 'Open Google Maps';
 
   @override
@@ -871,8 +881,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google Maps is unavailable. Return to the campus plan.';
 
   @override
-  String get mapDemoCoordinates =>
-      'Building coordinates are for demonstration.';
+  String get mapAlmauLocation =>
+      'AlmaU — 227 Rozybakiev Street, Almaty. Other buildings are on the campus plan.';
 
   @override
   String get mapCenterCampus => 'Center the map on campus';

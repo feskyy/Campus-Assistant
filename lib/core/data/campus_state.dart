@@ -53,7 +53,15 @@ class CampusController extends AsyncNotifier<CampusData> {
 
 final clockProvider = StreamProvider<DateTime>((ref) async* {
   yield DateTime.now();
-  yield* Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now());
+  // Check the wall clock each second, but only rebuild when the minute changes.
+  yield* Stream.periodic(
+    const Duration(seconds: 1),
+    (_) => DateTime.now(),
+  ).distinct(
+    (previous, next) =>
+        previous.millisecondsSinceEpoch ~/ 60000 ==
+        next.millisecondsSinceEpoch ~/ 60000,
+  );
 });
 List<Lesson> lessonsForDay(List<Lesson> lessons, int weekday, String group) =>
     lessons.where((e) => e.weekday == weekday && e.group == group).toList()

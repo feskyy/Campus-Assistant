@@ -1712,6 +1712,24 @@ abstract class AppLocalizations {
   /// **'Firebase не отвечает. Проверьте подключение к интернету и перезапустите приложение.'**
   String get firebaseStartupTimeout;
 
+  /// No description provided for @mapOpenOsm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть OpenStreetMap'**
+  String get mapOpenOsm;
+
+  /// No description provided for @mapTilesFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть карты не загрузилась. Открыть план кампуса.'**
+  String get mapTilesFailed;
+
+  /// No description provided for @mapAvailabilityUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно данных расписания'**
+  String get mapAvailabilityUnknown;
+
   /// No description provided for @mapOpenGoogle.
   ///
   /// In ru, this message translates to:
@@ -1724,11 +1742,11 @@ abstract class AppLocalizations {
   /// **'Google Maps недоступна. Вернитесь к схеме кампуса.'**
   String get mapGoogleUnavailable;
 
-  /// No description provided for @mapDemoCoordinates.
+  /// No description provided for @mapAlmauLocation.
   ///
   /// In ru, this message translates to:
-  /// **'Координаты корпусов демонстрационные.'**
-  String get mapDemoCoordinates;
+  /// **'AlmaU — Алматы, ул. Розыбакиева, 227. Остальные корпуса доступны на схеме.'**
+  String get mapAlmauLocation;
 
   /// No description provided for @mapCenterCampus.
   ///
