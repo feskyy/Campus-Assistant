@@ -1,7 +1,11 @@
+import 'package:campus_assistant/core/data/auth_state.dart';
+
 import 'dart:async';
 
 import 'package:campus_assistant/core/data/app_settings.dart';
-import 'package:campus_assistant/core/data/auth_state.dart';
+import 'package:campus_assistant/core/data/campus_state.dart';
+import 'package:campus_assistant/core/di/sync_providers.dart';
+import 'package:campus_assistant/features/home/presentation/home_screen.dart';
 import 'package:campus_assistant/core/data/firebase_services.dart';
 import 'package:campus_assistant/core/data/notifications.dart';
 import 'package:campus_assistant/core/di/firebase_providers.dart';
@@ -15,16 +19,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'auth_fake_test.dart' show FakeAuthRepository, RecordingSyncRepository;
+import 'image_test_support.dart';
+
 class FakeUserRepository implements UserRepository {
-  String name = 'Студент';
+  final names = <String, String>{};
+  final watches = <String>[];
+  final cancellations = <String>[];
+  final _updates = StreamController<({String uid, String name})>.broadcast();
+  Completer<void>? write;
+
+  Future<void> close() => _updates.close();
+
   @override
-  UserProfile? get currentUser =>
-      UserProfile(uid: 'alice', displayName: name, email: 'alice@example.test');
+  Stream<String?> watchName(String uid) => Stream.multi((output) {
+    watches.add(uid);
+    output.add(names[uid]);
+    final subscription = _updates.stream
+        .where((update) => update.uid == uid)
+        .listen((update) => output.add(update.name));
+    output.onCancel = () {
+      cancellations.add(uid);
+      return subscription.cancel();
+    };
+  });
+
   @override
-  Stream<String?> watchName(String uid) => Stream.value(name);
-  @override
-  Future<void> updateName(String uid, String value) async {
-    name = value;
+  Future<void> updateName(
+    String uid,
+    String value, {
+    required bool Function() isSessionCurrent,
+  }) async {
+    if (write case final pending?) await pending.future;
+    if (!isSessionCurrent()) throw ProfileNameFailure.sessionEnded;
+    names[uid] = value;
+    _updates.add((uid: uid, name: value));
   }
 }
 
@@ -58,9 +87,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('fake user repository updates profile without Firebase', () async {
     final repository = FakeUserRepository();
-    await repository.updateName('alice', 'Новое имя');
-    expect(repository.currentUser!.displayName, 'Новое имя');
-    expect(await repository.watchName('alice').first, 'Новое имя');
+    addTearDown(repository.close);
+    await repository.updateName(
+      'alice',
+      'New name',
+      isSessionCurrent: () => true,
+    );
+    expect(repository.names['alice'], 'New name');
+    expect(await repository.watchName('alice').first, 'New name');
   });
   testWidgets(
     'saving a focused name safely closes the dialog and updates profile',
@@ -68,22 +102,43 @@ void main() {
       SharedPreferences.setMockInitialValues({'locale_code': 'en'});
       final prefs = await SharedPreferences.getInstance();
       final repository = FakeUserRepository();
+      final auth = FakeAuthRepository(
+        currentUser: const UserProfile(
+          uid: 'alice',
+          displayName: 'Alice',
+          email: 'alice@example.test',
+        ),
+      );
+      addTearDown(repository.close);
+      addTearDown(auth.changes.close);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
-            authControllerProvider.overrideWith(SignedInController.new),
+            firebaseReadyProvider.overrideWithValue(true),
+            authRepositoryProvider.overrideWithValue(auth),
+            userSyncRepositoryProvider.overrideWithValue(
+              RecordingSyncRepository(),
+            ),
+            clockProvider.overrideWith(
+              (ref) => Stream.value(DateTime(2026, 10, 12)),
+            ),
             userRepositoryProvider.overrideWithValue(repository),
           ],
           child: const MaterialApp(
             locale: Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: ProfileScreen(),
+            home: Stack(
+              children: [
+                Offstage(offstage: true, child: HomeScreen()),
+                ProfileScreen(),
+              ],
+            ),
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await settleCampus(tester);
 
       await tester.tap(find.text('Edit name'));
       await tester.pumpAndSettle();
@@ -99,8 +154,51 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(repository.currentUser!.displayName, 'Updated name');
+      expect(repository.names['alice'], 'Updated name');
       expect(find.text('Updated name'), findsWidgets);
+      expect(
+        find.textContaining('Updated name', skipOffstage: false),
+        findsNWidgets(2),
+      );
+      expect(repository.watches, ['alice']);
+
+      repository.write = Completer<void>();
+      await tester.tap(find.text('Edit name'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field, 'Late name');
+      await tester.tap(find.widgetWithText(TextButton, 'Save'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final edit = find.widgetWithText(TextButton, 'Edit name');
+      expect(tester.widget<TextButton>(edit).onPressed, isNull);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pump();
+      expect(tester.widget<TextButton>(edit).onPressed, isNotNull);
+      expect(
+        find.textContaining('still awaiting confirmation'),
+        findsOneWidget,
+      );
+      repository.write!.complete();
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Late name', skipOffstage: false),
+        findsNWidgets(2),
+      );
+      expect(repository.watches, ['alice']);
+
+      auth.emitUser(const UserProfile(uid: 'bob', displayName: 'Bob'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bob', skipOffstage: false), findsNWidgets(2));
+      expect(
+        find.textContaining('Late name', skipOffstage: false),
+        findsNothing,
+      );
+      expect(repository.watches, ['alice', 'bob']);
+      expect(repository.cancellations, ['alice']);
+      auth.emitUser(null);
+      await tester.pumpAndSettle();
+      expect(repository.cancellations, ['alice', 'bob']);
+      await tester.pumpWidget(const SizedBox());
       expect(tester.takeException(), isNull);
     },
   );

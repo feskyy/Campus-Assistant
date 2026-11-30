@@ -28,6 +28,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get profileNameTimeout =>
+      'The save is still awaiting confirmation. Check the name before retrying.';
+
+  @override
+  String get profileNamePending =>
+      'A previous save is still in progress. Try again when it completes.';
+
+  @override
+  String get profileNamePartial =>
+      'The profile was saved, but the sign-in name could not be confirmed. You can retry.';
+
+  @override
+  String get profileNameSaveFailed =>
+      'Could not save the name. Please try again.';
+
+  @override
   String get profileTitle => 'Profile and settings';
 
   @override

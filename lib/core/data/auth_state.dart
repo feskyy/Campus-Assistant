@@ -26,7 +26,15 @@ class AuthController extends Notifier<SessionMode> {
   void enterDemo() => state = SessionMode.demo;
   Future<void> signOut() async {
     if (ref.read(firebaseReadyProvider)) {
-      await ref.read(authRepositoryProvider).signOut();
+      final session = ref.read(authProfileStateProvider.notifier);
+      final uid = ref.read(profileSessionProvider)?.uid;
+      session.endSession();
+      try {
+        await ref.read(authRepositoryProvider).signOut();
+      } catch (_) {
+        if (ref.mounted) session.restoreAfterFailedSignOut(uid);
+        rethrow;
+      }
     }
     state = SessionMode.signedOut;
   }

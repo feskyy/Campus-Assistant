@@ -134,6 +134,30 @@ abstract class AppLocalizations {
   /// **'Язык'**
   String get language;
 
+  /// No description provided for @profileNameTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранение ещё не подтверждено. Проверьте имя перед повторной попыткой.'**
+  String get profileNameTimeout;
+
+  /// No description provided for @profileNamePending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущее сохранение ещё выполняется. Повторите попытку после его завершения.'**
+  String get profileNamePending;
+
+  /// No description provided for @profileNamePartial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль сохранён, но обновление имени в аккаунте не подтверждено. Можно повторить попытку.'**
+  String get profileNamePartial;
+
+  /// No description provided for @profileNameSaveFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить имя. Повторите попытку.'**
+  String get profileNameSaveFailed;
+
   /// No description provided for @profileTitle.
   ///
   /// In ru, this message translates to:

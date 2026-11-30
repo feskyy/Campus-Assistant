@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:campus_assistant/core/data/app_settings.dart';
 import 'package:campus_assistant/core/data/campus_state.dart';
-import 'package:campus_assistant/core/di/auth_providers.dart';
+import 'package:campus_assistant/core/di/firebase_providers.dart';
 import 'package:campus_assistant/core/router/routes.dart';
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
@@ -22,7 +22,7 @@ class HomeScreen extends ConsumerWidget {
     final t = CampusTokens.of(context), l = strings(context);
     final now = ref.watch(clockProvider).asData?.value ?? DateTime.now();
     final group = ref.watch(appSettingsProvider).selectedGroup;
-    final user = ref.watch(authProfileProvider);
+    final user = ref.watch(displayProfileProvider);
     final result = ref.watch(campusDataProvider), data = result.asData?.value;
     final next = data == null ? null : nextLesson(data.lessons, group, now);
     final today = data == null

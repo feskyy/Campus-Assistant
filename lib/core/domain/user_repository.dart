@@ -4,8 +4,18 @@ class UserProfile {
   final String? displayName, email;
 }
 
+enum ProfileNameFailure implements Exception {
+  sessionEnded,
+  pending,
+  firestore,
+  auth,
+}
+
 abstract interface class UserRepository {
-  UserProfile? get currentUser;
   Stream<String?> watchName(String uid);
-  Future<void> updateName(String uid, String name);
+  Future<void> updateName(
+    String uid,
+    String name, {
+    required bool Function() isSessionCurrent,
+  });
 }

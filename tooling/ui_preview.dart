@@ -37,7 +37,9 @@ void main() async {
       localStoreProvider.overrideWithValue(store),
       firebaseReadyProvider.overrideWithValue(true),
       authControllerProvider.overrideWith(PreviewSession.new),
-      authProfileProvider.overrideWithBuild((_, _) => null),
+      authProfileStateProvider.overrideWithBuild(
+        (_, _) => (user: null, session: null),
+      ),
       if (previewTime != null)
         clockProvider.overrideWith((ref) => Stream.value(previewTime)),
     ],

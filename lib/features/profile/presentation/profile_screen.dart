@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:campus_assistant/core/di/auth_providers.dart';
+import 'package:campus_assistant/core/domain/user_repository.dart';
 import 'package:campus_assistant/shared/widgets/ui/ui.dart' as ui;
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
@@ -8,7 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'package:campus_assistant/core/data/notifications.dart';
 import 'package:campus_assistant/core/data/app_settings.dart';
 import 'package:campus_assistant/core/data/auth_state.dart';
-import 'package:campus_assistant/core/data/firebase_services.dart';
+import 'package:campus_assistant/core/data/firebase_services.dart'
+    show authError;
 import 'package:campus_assistant/shared/widgets/page_body.dart';
 
 import 'package:flutter/material.dart';
@@ -22,6 +27,39 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileState extends ConsumerState<ProfileScreen> {
   bool busy = false;
+  ProfileSession? _savingSession;
+
+  Future<void> saveName(ProfileSession session, String name) async {
+    final sessions = ref.read(authProfileStateProvider.notifier);
+    if (!sessions.isCurrent(session)) return;
+    final repository = ref.read(userRepositoryProvider);
+    setState(() => _savingSession = session);
+    try {
+      await repository
+          .updateName(
+            session.uid,
+            name,
+            isSessionCurrent: () => sessions.isCurrent(session),
+          )
+          .timeout(const Duration(seconds: 10));
+    } on Exception catch (error) {
+      if (!mounted || !sessions.isCurrent(session)) return;
+      final l = strings(context);
+      final message = switch (error) {
+        TimeoutException() => l.profileNameTimeout,
+        ProfileNameFailure.pending => l.profileNamePending,
+        ProfileNameFailure.auth => l.profileNamePartial,
+        _ => l.profileNameSaveFailed,
+      };
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted && identical(_savingSession, session)) {
+        setState(() => _savingSession = null);
+      }
+    }
+  }
+
   Future<void> perform(Future<void> Function() action) async {
     setState(() => busy = true);
     try {
@@ -41,8 +79,9 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
     final settings = ref.watch(appSettingsProvider);
     final authenticated =
         ref.watch(authControllerProvider) == SessionMode.authenticated;
-    final users = ref.watch(userRepositoryProvider);
-    final user = authenticated ? users.currentUser : null;
+    final user = authenticated ? ref.watch(displayProfileProvider) : null;
+    final session = authenticated ? ref.watch(profileSessionProvider) : null;
+    final savingName = session != null && identical(_savingSession, session);
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(AppLocalizations.of(context)!.profileTitle)),
@@ -92,23 +131,10 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                         ),
                       ],
                     ),
-                    if (user != null) ...[
+                    if (user != null && session != null) ...[
                       SizedBox(height: CampusTokens.of(context).space16),
-                      StreamBuilder<String?>(
-                        stream: users.watchName(user.uid),
-                        builder: (context, snapshot) => Text(
-                          snapshot.hasError
-                              ? tr(
-                                  context,
-                                  'Не удалось загрузить профиль Firestore',
-                                )
-                              : snapshot.data ??
-                                    user.displayName ??
-                                    tr(context, 'Имя не указано'),
-                        ),
-                      ),
                       TextButton(
-                        onPressed: busy
+                        onPressed: busy || savingName
                             ? null
                             : () async {
                                 final initialName = user.displayName ?? '';
@@ -145,9 +171,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                                   ),
                                 );
                                 if (name != null && mounted) {
-                                  await perform(() async {
-                                    await users.updateName(user.uid, name);
-                                  });
+                                  await saveName(session, name);
                                 }
                               },
                         child: Text(tr(context, 'Изменить имя')),
@@ -287,7 +311,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                 ),
               ],
             ),
-            if (busy) const LinearProgressIndicator(),
+            if (busy || savingName) const LinearProgressIndicator(),
             SizedBox(height: CampusTokens.of(context).space8),
             OutlinedButton.icon(
               icon: const Icon(Icons.logout_rounded),

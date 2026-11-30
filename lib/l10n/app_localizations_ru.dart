@@ -28,6 +28,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
+  String get profileNameTimeout =>
+      'Сохранение ещё не подтверждено. Проверьте имя перед повторной попыткой.';
+
+  @override
+  String get profileNamePending =>
+      'Предыдущее сохранение ещё выполняется. Повторите попытку после его завершения.';
+
+  @override
+  String get profileNamePartial =>
+      'Профиль сохранён, но обновление имени в аккаунте не подтверждено. Можно повторить попытку.';
+
+  @override
+  String get profileNameSaveFailed =>
+      'Не удалось сохранить имя. Повторите попытку.';
+
+  @override
   String get profileTitle => 'Профиль и настройки';
 
   @override
