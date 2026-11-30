@@ -77,7 +77,24 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (_, state) =>
               EntityDetailScreen(kind: kind, id: state.pathParameters['id']!),
         ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        navigatorContainerBuilder: (_, shell, branches) => IndexedStack(
+          index: shell.currentIndex,
+          children: [
+            for (final (index, branch) in branches.indexed)
+              Offstage(
+                offstage: index != shell.currentIndex,
+                child: TickerMode(
+                  enabled: index == shell.currentIndex,
+                  // Only the visible tab may provide Hero animations.
+                  child: HeroMode(
+                    enabled: index == shell.currentIndex,
+                    child: branch,
+                  ),
+                ),
+              ),
+          ],
+        ),
         builder: (_, _, shell) => AppShell(navigationShell: shell),
         branches: [
           StatefulShellBranch(

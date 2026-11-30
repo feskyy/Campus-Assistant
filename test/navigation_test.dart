@@ -3,6 +3,7 @@ import 'image_test_support.dart';
 import 'package:campus_assistant/features/feed/presentation/detail_screen.dart';
 import 'package:campus_assistant/core/data/auth_state.dart';
 import 'package:campus_assistant/core/data/app_settings.dart';
+import 'package:campus_assistant/core/data/campus_state.dart';
 import 'package:campus_assistant/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,12 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            clockProvider.overrideWith(
+              (ref) => Stream.value(DateTime(2026, 10, 12, 10)),
+            ),
+          ],
           child: const CampusAssistantApp(),
         ),
       );
