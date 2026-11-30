@@ -12,9 +12,11 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
     <application
-        android:label="campus_assistant"
+        android:label="Campus Assistant"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <meta-data android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <meta-data android:name="com.google.android.geo.API_KEY"
             android:value="${mapsApiKey}" />
         <activity

@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'campus_crashlytics.dart';
+
 import 'package:campus_assistant/core/domain/auth_repository.dart';
 import 'package:campus_assistant/core/domain/user_repository.dart';
 export 'package:campus_assistant/core/di/auth_providers.dart';
@@ -34,6 +38,7 @@ Future<String?> initializeFirebase({
         iosBundleId: String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID'),
       ),
     );
+    unawaited(configureCampusCrashlytics());
     if (registerMessagingHandler &&
         !kIsWeb &&
         defaultTargetPlatform == TargetPlatform.android) {

@@ -1,15 +1,27 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.firebase.crashlytics")
 }
 
 val localProperties = Properties().apply {
     val propertiesFile = rootProject.file("local.properties")
     if (propertiesFile.isFile) propertiesFile.inputStream().use { load(it) }
 }
+
+val releaseSigning = Properties().apply {
+    val propertiesFile = rootProject.file("key.properties")
+    if (propertiesFile.isFile) propertiesFile.inputStream().use { load(it) }
+}
+val releaseStore = releaseSigning.getProperty("storeFile")?.let { rootProject.file(it) }
+val hasReleaseSigning = releaseStore?.isFile == true &&
+    listOf("storePassword", "keyAlias", "keyPassword").all {
+        !releaseSigning.getProperty(it).isNullOrBlank()
+    }
 
 android {
     namespace = "com.example.campus_assistant"
@@ -38,11 +50,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStore
+                storeType = releaseSigning.getProperty("storeType", "JKS")
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
+        configureEach {
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 }
@@ -58,3 +84,11 @@ flutter {
 }
 
 if (file("google-services.json").exists()) { apply(plugin = "com.google.gms.google-services") }
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        check(hasReleaseSigning) {
+            "Android release signing requires android/key.properties and its upload keystore."
+        }
+    }
+}

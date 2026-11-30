@@ -1,0 +1,4 @@
+<resources>
+    <color name="release_icon_background">#3448A5</color>
+    <color name="release_launch_surface">#F5F6F8</color>
+</resources>
