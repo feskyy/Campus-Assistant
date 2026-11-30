@@ -140,7 +140,7 @@ class SegmentedPill<T> extends StatelessWidget {
   }
 }
 
-enum PillButtonVariant { primary, outlined }
+enum PillButtonVariant { primary, secondary, outlined, text }
 
 class PillButton extends StatelessWidget {
   const PillButton({
@@ -166,18 +166,27 @@ class PillButton extends StatelessWidget {
         Flexible(child: Text(label, textAlign: TextAlign.center)),
       ],
     );
-    return variant == PillButtonVariant.primary
-        ? FilledButton(
-            onPressed: onPressed,
-            style: supportive
-                ? FilledButton.styleFrom(
-                    backgroundColor: t.supportive,
-                    foregroundColor: t.onSupportive,
-                  )
-                : null,
-            child: child,
-          )
-        : OutlinedButton(onPressed: onPressed, child: child);
+    return switch (variant) {
+      PillButtonVariant.primary => FilledButton(
+        onPressed: onPressed,
+        style: supportive
+            ? FilledButton.styleFrom(
+                backgroundColor: t.supportive,
+                foregroundColor: t.onSupportive,
+              )
+            : null,
+        child: child,
+      ),
+      PillButtonVariant.secondary => FilledButton.tonal(
+        onPressed: onPressed,
+        child: child,
+      ),
+      PillButtonVariant.outlined => OutlinedButton(
+        onPressed: onPressed,
+        child: child,
+      ),
+      PillButtonVariant.text => TextButton(onPressed: onPressed, child: child),
+    };
   }
 }
 

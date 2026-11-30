@@ -9,7 +9,9 @@ import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:campus_assistant/l10n/ui_text.dart';
 import 'package:campus_assistant/shared/widgets/data_view.dart';
 import 'package:campus_assistant/shared/widgets/page_body.dart';
-import 'package:campus_assistant/shared/widgets/lesson_card.dart';
+
+import 'home_lessons.dart';
+
 import 'package:campus_assistant/shared/widgets/news_tile.dart';
 import 'package:campus_assistant/shared/widgets/event_card.dart';
 import 'package:campus_assistant/shared/widgets/ui/ui.dart' as ui;
@@ -28,6 +30,11 @@ class HomeScreen extends ConsumerWidget {
     final today = data == null
         ? null
         : lessonsForDay(data.lessons, now.weekday, group);
+    final remaining = today?.where(
+      (lesson) =>
+          lesson.id != next?.lesson.id &&
+          lesson.endMinutes > now.hour * 60 + now.minute,
+    );
     final news = data?.news.toList() ?? [];
     news.sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
     final events =
@@ -50,161 +57,177 @@ class HomeScreen extends ConsumerWidget {
       return MaterialLocalizations.of(context).formatCompactDate(start);
     }
 
+    final theme = Theme.of(context);
+    final highlighted = next?.lesson;
+    final event = events.firstOrNull;
+    final recentNews = news.firstOrNull;
+
     return Scaffold(
-      body: SafeArea(
-        child: PageBody(
-          child: RefreshIndicator(
-            onRefresh: () => ref.read(campusDataProvider.notifier).refresh(),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.all(t.space24),
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: t.surface2,
-                      child: Icon(Icons.person_rounded, color: t.accent),
-                    ),
-                    SizedBox(width: t.space16),
-                    Expanded(
-                      child: Text(
-                        l.welcome(user?.displayName ?? user?.email ?? l.guest),
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: l.notificationsTitle,
-                      onPressed: () => showDialog<void>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          title: Text(l.notificationsTitle),
-                          content: Text(l.noNotifications),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(c),
-                              child: Text(tr(c, 'Понятно')),
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [t.heroStart, t.background, t.background],
+            stops: const [0, .42, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: PageBody(
+            child: RefreshIndicator(
+              onRefresh: () => ref.read(campusDataProvider.notifier).refresh(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.all(t.space16),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              MaterialLocalizations.of(context)
+                                  .formatFullDate(now),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                            SizedBox(height: t.space4),
+                            Text(
+                              l.welcome(
+                                user?.displayName ?? user?.email ?? l.guest,
+                              ),
+                              style: theme.textTheme.titleLarge,
                             ),
                           ],
                         ),
                       ),
-                      icon: const Icon(Icons.notifications_none_rounded),
-                    ),
-                  ],
-                ),
-                SizedBox(height: t.space24),
-                if (next != null) ...[
-                  ui.HeroBanner(
-                    title: l.nextClass,
-                    subtitle:
-                        '${next.lesson.subject}\n${next.lesson.startTime}–${next.lesson.endTime} · ${starts(next.start)}\n${next.lesson.building}, ${l.roomLabel(next.lesson.room)}',
-                    action: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: t.supportive,
-                        foregroundColor: t.onSupportive,
+                      SizedBox(width: t.space8),
+                      IconButton(
+                        tooltip: l.notificationsTitle,
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (c) => AlertDialog(
+                            title: Text(l.notificationsTitle),
+                            content: Text(l.noNotifications),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(c),
+                                child: Text(tr(c, 'Понятно')),
+                              ),
+                            ],
+                          ),
+                        ),
+                        icon: const Icon(Icons.notifications_none_rounded),
                       ),
-                      onPressed: () => context.goNamed(
+                    ],
+                  ),
+                  SizedBox(height: t.space16),
+                  if (data != null && data.origin.isCached)
+                    SourceNotice(data: data),
+                  if (highlighted != null && next != null) ...[
+                    FeaturedLesson(
+                      key: const ValueKey('home-featured-lesson'),
+                      lesson: highlighted,
+                      status: isCurrentLesson(highlighted, now)
+                          ? l.currentClass
+                          : l.nextClass,
+                      countdown: next.start.isAfter(now)
+                          ? starts(next.start)
+                          : null,
+                      onDetails: () => context.pushNamed(
+                        Routes.lesson,
+                        pathParameters: {'id': highlighted.id},
+                      ),
+                      onRoute: () => context.goNamed(
                         Routes.map,
                         queryParameters: {
-                          'building': next.lesson.buildingId ?? '',
-                          'room': next.lesson.room,
+                          'building':
+                              highlighted.buildingId ??
+                              data?.buildings
+                                  .where((b) => b.name == highlighted.building)
+                                  .firstOrNull
+                                  ?.id ??
+                              '',
+                          'room': highlighted.room,
                         },
                       ),
-                      icon: const Icon(Icons.near_me_rounded),
-                      label: Text(l.routeRoom),
                     ),
-                  ),
-                  SizedBox(height: t.space24),
-                ],
-                if (data == null) ...[
-                  if (result.hasError)
-                    ui.ErrorState(
-                      title: tr(context, 'Не удалось обновить данные'),
-                      message: result.error.toString(),
-                      onRetry: () =>
-                          ref.read(campusDataProvider.notifier).refresh(),
-                    )
-                  else
-                    const LinearProgressIndicator(),
-                  SizedBox(height: t.space24),
-                ],
-                if (today != null) ...[
-                  ui.SectionHeader(
-                    title: l.todayClasses,
-                    onAll: () => context.goNamed(Routes.schedule),
-                  ),
-                  SizedBox(height: t.space16),
-                  if (today.isEmpty)
-                    ui.EmptyState(
-                      title: tr(context, 'Свободный день'),
-                      message: tr(context, 'В этот день занятий нет'),
+                    SizedBox(height: t.space16),
+                  ],
+                  if (data == null) ...[
+                    if (result.hasError)
+                      ui.ErrorState(
+                        title: tr(context, 'Не удалось обновить данные'),
+                        message: result.error.toString(),
+                        onRetry: () =>
+                            ref.read(campusDataProvider.notifier).refresh(),
+                      )
+                    else
+                      const ui.CampusLoadingBar(),
+                    SizedBox(height: t.space24),
+                  ],
+                  if (remaining != null) ...[
+                    ui.SectionHeader(
+                      title: l.todayClasses,
+                      onAll: () => context.goNamed(Routes.schedule),
                     ),
-                  for (final lesson in today)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: t.space16),
-                      child: LessonCard(
-                        lesson: lesson,
-                        isCurrent: isCurrentLesson(lesson, now),
-                        isPast: lesson.endMinutes <= now.hour * 60 + now.minute,
-                        coverUrl: data!.subjects
-                            .where((subject) => subject.id == lesson.subjectId)
-                            .firstOrNull
-                            ?.coverUrl,
-                        teacherPhoto: data.teachers
-                            .where((teacher) => teacher.id == lesson.teacherId)
-                            .firstOrNull
-                            ?.photoUrl,
-                        onTap: () => context.pushNamed(
-                          Routes.lesson,
-                          pathParameters: {'id': lesson.id},
+                    SizedBox(height: t.space16),
+                    if (remaining.isEmpty)
+                      Text(
+                        l.homeNoRemainingClasses,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    for (final lesson in remaining)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: t.space8),
+                        child: HomeTimelineEntry(
+                          lesson: lesson,
+                          onTap: () => context.pushNamed(
+                            Routes.lesson,
+                            pathParameters: {'id': lesson.id},
+                          ),
                         ),
                       ),
-                    ),
-                  SizedBox(height: t.space8),
-                ],
-                const TasksSection(),
-                SizedBox(height: t.space24),
-                if (data != null) ...[
-                  ui.SectionHeader(
-                    title: l.homeCampusNews,
-                    onAll: () => context.goNamed(Routes.feed),
+                    SizedBox(height: t.space8),
+                  ],
+                  TasksSection(
+                    onViewAll: () => context.pushNamed(Routes.tasks),
                   ),
                   SizedBox(height: t.space16),
-                  for (final item in news.take(2))
-                    NewsTile(
-                      item: item,
-                      onTap: () => context.pushNamed(
-                        Routes.news,
-                        pathParameters: {'id': item.id},
+                  if (data != null) ...[
+                    ui.SectionHeader(
+                      title: l.homeCampusNews,
+                      onAll: () => context.goNamed(
+                        Routes.feed,
+                        queryParameters: {if (event != null) 'tab': 'events'},
                       ),
                     ),
-                  SourceNotice(data: data),
-                  SizedBox(height: t.space16),
-                  ui.SectionHeader(
-                    title: tr(context, 'Ближайшие события'),
-                    onAll: () => context.goNamed(
-                      Routes.feed,
-                      queryParameters: {'tab': 'events'},
-                    ),
-                  ),
-                  SizedBox(height: t.space16),
-                  if (events.isEmpty)
-                    ui.EmptyState(
-                      title: l.noUpcomingEvents,
-                      message: l.noUpcomingEventsHint,
-                    ),
-                  for (final event in events.take(2))
-                    Padding(
-                      padding: EdgeInsets.only(bottom: t.space16),
-                      child: EventCard(
+                    SizedBox(height: t.space8),
+                    if (event != null)
+                      EventCard(
                         event: event,
                         onTap: () => context.pushNamed(
                           Routes.event,
                           pathParameters: {'id': event.id},
                         ),
+                      )
+                    else if (recentNews != null)
+                      NewsTile(
+                        item: recentNews,
+                        onTap: () => context.pushNamed(
+                          Routes.news,
+                          pathParameters: {'id': recentNews.id},
+                        ),
+                      )
+                    else
+                      Text(
+                        l.noUpcomingEvents,
+                        style: theme.textTheme.bodySmall,
                       ),
-                    ),
+                    if (!data.origin.isCached) SourceNotice(data: data),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

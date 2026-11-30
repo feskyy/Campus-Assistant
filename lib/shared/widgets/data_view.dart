@@ -27,9 +27,7 @@ class DataView extends ConsumerWidget {
           ),
         );
     return AnimatedSwitcher(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 180),
+      duration: CampusTokens.of(context).motionDuration(context),
       child: child,
     );
   }
@@ -96,6 +94,7 @@ class SourceNotice extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l = strings(context);
     final cached = data.origin.isCached;
+    final tokens = CampusTokens.of(context);
     final description = switch (data.origin) {
       CampusDataOrigin.bundledDemo => l.sourceBundledDemo,
       CampusDataOrigin.demoApi => l.sourceDemoApi,
@@ -112,7 +111,7 @@ class SourceNotice extends StatelessWidget {
     final cachedDate =
         data.cachedAt?.toLocal().toString().split('.').first ?? l.unknownDate;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: tokens.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -122,10 +121,10 @@ class SourceNotice extends StatelessWidget {
                 cached
                     ? Icons.offline_bolt_outlined
                     : Icons.info_outline_rounded,
-                size: 14,
-                color: scheme.onSurfaceVariant,
+                size: tokens.smallIconSize,
+                color: cached ? tokens.warning : tokens.info,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: tokens.space8),
               Expanded(
                 child: Text(
                   label,
@@ -134,7 +133,7 @@ class SourceNotice extends StatelessWidget {
               ),
               IconButton(
                 tooltip: tr(context, 'Источник данных'),
-                icon: const Icon(Icons.more_horiz, size: 18),
+                icon: Icon(Icons.more_horiz, size: tokens.smallIconSize),
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(

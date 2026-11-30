@@ -1,6 +1,7 @@
 abstract final class Routes {
   static const login = 'login',
       home = 'home',
+      tasks = 'tasks',
       schedule = 'schedule',
       feed = 'feed',
       map = 'map',
@@ -15,6 +16,7 @@ abstract final class Routes {
   static const paths = <String, String>{
     login: '/login',
     home: '/home',
+    tasks: '/home/tasks',
     schedule: '/schedule',
     feed: '/feed',
     map: '/map',

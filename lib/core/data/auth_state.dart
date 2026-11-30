@@ -1,3 +1,4 @@
+import 'package:campus_assistant/core/di/firebase_providers.dart';
 import 'package:campus_assistant/core/di/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,8 +28,23 @@ class AuthController extends Notifier<SessionMode> {
   Future<void> signOut() async {
     if (ref.read(firebaseReadyProvider)) {
       final session = ref.read(authProfileStateProvider.notifier);
-      final uid = ref.read(profileSessionProvider)?.uid;
+      final profileSession = ref.read(profileSessionProvider);
+      final uid = profileSession?.uid;
       session.endSession();
+      final cleanup = androidPushSupported && profileSession != null
+          ? Future<void>.sync(
+              () => ref
+                  .read(notificationRepositoryProvider)
+                  .disable(profileSession),
+            )
+          : null;
+      if (cleanup != null) {
+        try {
+          await cleanup.timeout(const Duration(seconds: 2));
+        } catch (_) {
+          // Device cleanup is best-effort. The active session is already closed.
+        }
+      }
       try {
         await ref.read(authRepositoryProvider).signOut();
       } catch (_) {

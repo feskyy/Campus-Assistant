@@ -58,24 +58,25 @@ class FakeUserRepository implements UserRepository {
 }
 
 class FakeNotificationRepository implements NotificationRepository {
-  final controller = StreamController<String>.broadcast();
+  final controller = StreamController<PushEvent>.broadcast();
   final List<String> owners = [];
   bool enabled = false;
+
   @override
-  Future<void> setEnabled(String uid, bool value) async {
-    owners.add(uid);
-    enabled = value;
+  Future<void> enable(ProfileSession session, bool Function() isCurrent) async {
+    enabled = true;
   }
 
   @override
-  Stream<String> messages(String uid) {
-    owners.add(uid);
+  Future<void> disable(ProfileSession session) async {
+    enabled = false;
+  }
+
+  @override
+  Stream<PushEvent> events(ProfileSession session, bool Function() isCurrent) {
+    owners.add(session.uid);
     return controller.stream;
   }
-
-  @override
-  Stream<Map<String, Object?>> openedMessages() =>
-      Stream.value({'route': 'news', 'id': 'n1'});
 }
 
 class SignedInController extends AuthController {
@@ -211,42 +212,45 @@ void main() {
     });
     final prefs = await SharedPreferences.getInstance();
     final repository = FakeNotificationRepository();
+    final auth = FakeAuthRepository(
+      currentUser: const UserProfile(uid: 'alice'),
+    );
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         firebaseReadyProvider.overrideWithValue(true),
-        authUserIdProvider.overrideWithValue('alice'),
+        authRepositoryProvider.overrideWithValue(auth),
         authControllerProvider.overrideWith(SignedInController.new),
-        userRepositoryProvider.overrideWithValue(FakeUserRepository()),
+        userSyncRepositoryProvider.overrideWithValue(RecordingSyncRepository()),
         notificationRepositoryProvider.overrideWithValue(repository),
       ],
     );
-    final subscription = container.listen(
-      notificationMessagesProvider,
-      (_, _) {},
-    );
+    final messages = container.listen(notificationMessagesProvider, (_, _) {});
+    final routes = container.listen(notificationRoutesProvider, (_, _) {});
+    await container.pump();
+    repository.controller.add((data: {}, text: 'Test message', opened: false));
     await Future<void>.delayed(Duration.zero);
-    repository.controller.add('Тестовое уведомление');
-    expect(
-      await container.read(notificationMessagesProvider.future),
-      'Тестовое уведомление',
-    );
-    final routeSubscription = container.listen(
-      notificationRoutesProvider,
-      (_, _) {},
-    );
-    expect(
-      (await container.read(notificationRoutesProvider.future)).pathParameters,
-      {'id': 'n1'},
-    );
-    await container
-        .read(notificationServiceProvider)
-        .setEnabled('alice', false);
+    await container.pump();
+    expect(messages.read().value, 'Test message');
+    expect(routes.read().value, isNull);
+    repository.controller.add((
+      data: {'route': 'news', 'id': 'n1'},
+      text: null,
+      opened: true,
+    ));
+    await Future<void>.delayed(Duration.zero);
+    await container.pump();
+    expect(routes.read().value?.pathParameters, {'id': 'n1'});
+    expect(messages.read().value, isNull);
+    final session = container.read(profileSessionProvider)!;
+    await repository.enable(session, () => true);
+    await repository.disable(session);
     expect(repository.enabled, isFalse);
     expect(repository.owners.toSet(), {'alice'});
-    routeSubscription.close();
-    subscription.close();
+    routes.close();
+    messages.close();
     container.dispose();
     await repository.controller.close();
+    await auth.changes.close();
   });
 }

@@ -1,3 +1,5 @@
+import 'package:campus_assistant/features/schedule/domain/entities/lesson.dart';
+import 'package:campus_assistant/shared/widgets/lesson_card.dart';
 import 'package:flutter/material.dart';
 import 'package:campus_assistant/core/theme/app_theme.dart';
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
@@ -75,14 +77,27 @@ class DesignComponentGallery extends StatefulWidget {
 }
 
 class _DesignComponentGalleryState extends State<DesignComponentGallery> {
-  int category = 0;
-  bool events = false, favorite = false;
+  int category = 0, destination = 0;
+  bool events = false, favorite = false, studyFilter = false;
   void feedback() => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(strings(context).designFeedback)));
   @override
   Widget build(BuildContext context) {
     final t = CampusTokens.of(context), l10n = strings(context);
     const image = AssetImage('assets/images/design_campus.jpg');
+    final text = Theme.of(context).textTheme;
+    Widget heading(String title) => Text(title, style: t.sectionStyle);
+    final swatches = [
+      ('Navy', CampusTokens.navy),
+      ('Purple', CampusTokens.purple),
+      ('Lavender', CampusTokens.lavender),
+      ('Ice Blue', CampusTokens.iceBlue),
+      ('Mint', CampusTokens.mint),
+      ('Pink', CampusTokens.pink),
+      ('Periwinkle', CampusTokens.periwinkle),
+      ('Background', CampusTokens.light.background),
+      ('Charcoal', CampusTokens.charcoal),
+    ];
     final components = <Widget>[
       ui.HeroBanner(
         title: l10n.designIntro,
@@ -93,6 +108,36 @@ class _DesignComponentGalleryState extends State<DesignComponentGallery> {
           icon: Icons.near_me_rounded,
         ),
       ),
+      heading(l10n.designPalette),
+      Wrap(
+        spacing: t.space8,
+        runSpacing: t.space8,
+        children: [
+          for (final (name, color) in swatches)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(t.fieldRadius),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(t.space8),
+                child: Text(
+                  name,
+                  style: text.labelMedium?.copyWith(
+                    color: color.computeLuminance() < .19
+                        ? CampusTokens.light.surface
+                        : CampusTokens.navy,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      heading(l10n.designTypography),
+      Text('Campus Assistant', style: text.displaySmall),
+      Text('Расписание занятий', style: text.titleLarge),
+      Text('Ә ә Ғ ғ Қ қ Ң ң Ө ө Ұ ұ Ү ү Һ һ І і', style: text.bodyMedium),
+      heading(l10n.designCards),
       ui.CampusCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +146,71 @@ class _DesignComponentGalleryState extends State<DesignComponentGallery> {
             SizedBox(height: t.space8),
             Text(l10n.designCardBody),
           ],
+        ),
+      ),
+      LessonCard(
+        lesson: Lesson(
+          id: 'design-lesson',
+          subject: l10n.designLesson,
+          teacher: l10n.designTeacher,
+          building: l10n.designPlaces,
+          room: '214',
+          weekday: 1,
+          startMinutes: 540,
+          endMinutes: 630,
+        ),
+        isCurrent: true,
+      ),
+      ui.CampusCard(
+        padding: EdgeInsets.symmetric(horizontal: t.space8, vertical: t.space4),
+        child: ListTile(
+          leading: const Icon(Icons.check_box_outline_blank),
+          title: Text(l10n.designTask),
+          subtitle: Text(l10n.tasksNoDate),
+        ),
+      ),
+      ui.CampusCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.roomLabel('214'), style: text.titleMedium),
+            SizedBox(height: t.space8),
+            ui.StatusIndicator(
+              label: l10n.mapFree,
+              icon: Icons.check_circle_outline,
+              tone: CampusStatusTone.success,
+            ),
+          ],
+        ),
+      ),
+      Wrap(
+        spacing: t.space8,
+        runSpacing: t.space8,
+        children: [
+          ui.StatusIndicator(
+            label: l10n.mapOccupied,
+            icon: Icons.schedule,
+            tone: CampusStatusTone.warning,
+          ),
+          ui.StatusIndicator(
+            label: l10n.mapAvailabilityUnknown,
+            icon: Icons.help_outline,
+            tone: CampusStatusTone.neutral,
+          ),
+        ],
+      ),
+      heading(l10n.designInputs),
+      TextField(
+        decoration: InputDecoration(
+          labelText: l10n.designSearch,
+          prefixIcon: const Icon(Icons.search),
+        ),
+      ),
+      TextField(
+        decoration: InputDecoration(
+          labelText: l10n.designRoom,
+          errorText: l10n.designFieldError,
+          errorMaxLines: 3,
         ),
       ),
       ui.SectionHeader(title: l10n.designCategories, onAll: feedback),
@@ -151,6 +261,39 @@ class _DesignComponentGalleryState extends State<DesignComponentGallery> {
             icon: Icons.sort_rounded,
             variant: ui.PillButtonVariant.outlined,
             onPressed: feedback,
+          ),
+        ],
+      ),
+      heading(l10n.designButtons),
+      Wrap(
+        spacing: t.space8,
+        runSpacing: t.space8,
+        children: [
+          ui.PillButton(
+            label: l10n.designSecondary,
+            variant: ui.PillButtonVariant.secondary,
+            onPressed: feedback,
+          ),
+          ui.PillButton(
+            label: l10n.designOutline,
+            variant: ui.PillButtonVariant.outlined,
+            onPressed: feedback,
+          ),
+          ui.PillButton(
+            label: l10n.designTextAction,
+            variant: ui.PillButtonVariant.text,
+            onPressed: feedback,
+          ),
+          ui.PillButton(label: l10n.designDisabled, onPressed: null),
+          IconButton(
+            tooltip: l10n.designShare,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: feedback,
+          ),
+          FilterChip(
+            label: Text(l10n.designStudy),
+            selected: studyFilter,
+            onSelected: (v) => setState(() => studyFilter = v),
           ),
         ],
       ),
@@ -226,6 +369,76 @@ class _DesignComponentGalleryState extends State<DesignComponentGallery> {
         onTap: feedback,
       ),
       ui.SectionHeader(title: l10n.designStates, onAll: feedback),
+      Wrap(
+        spacing: t.space8,
+        runSpacing: t.space8,
+        children: [
+          ui.PillButton(
+            label: l10n.designDialog,
+            onPressed: () {
+              final theme = Theme.of(context);
+              showDialog<void>(
+                context: context,
+                builder: (dialogContext) => Theme(
+                  data: theme,
+                  child: AlertDialog(
+                    title: Text(l10n.designDialog),
+                    content: Text(l10n.designCardBody),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: Text(
+                          MaterialLocalizations.of(dialogContext)
+                              .closeButtonLabel,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          ui.PillButton(
+            label: l10n.designSheet,
+            variant: ui.PillButtonVariant.secondary,
+            onPressed: () {
+              final theme = Theme.of(context);
+              showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: t.surface,
+                builder: (sheetContext) => Theme(
+                  data: theme,
+                  child: Padding(
+                    padding: EdgeInsets.all(t.space24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const ui.BottomSheetHandle(),
+                        SizedBox(height: t.space16),
+                        Text(l10n.designSheet, style: t.sectionStyle),
+                        TextButton(
+                          onPressed: () => Navigator.pop(sheetContext),
+                          child: Text(
+                            MaterialLocalizations.of(sheetContext)
+                                .closeButtonLabel,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      Text(l10n.designLoading),
+      const ui.CampusLoadingBar(value: .45),
+      ui.StatusIndicator(
+        label: l10n.designOffline,
+        icon: Icons.cloud_off_outlined,
+        tone: CampusStatusTone.warning,
+      ),
       const ui.BottomSheetHandle(),
       ui.EmptyState(
         title: l10n.designEmptyTitle,
@@ -235,6 +448,40 @@ class _DesignComponentGalleryState extends State<DesignComponentGallery> {
         title: l10n.designErrorTitle,
         message: l10n.designErrorBody,
         onRetry: feedback,
+      ),
+      heading(l10n.designNavigation),
+      NavigationBar(
+        animationDuration: t.motionDuration(context),
+        selectedIndex: destination,
+        onDestinationSelected: (value) => setState(() => destination = value),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            label: l10n.home,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.map_outlined),
+            label: l10n.designMap,
+          ),
+        ],
+      ),
+      SizedBox(
+        height: t.categoryDiameter * 4,
+        child: NavigationRail(
+          selectedIndex: destination,
+          labelType: NavigationRailLabelType.all,
+          onDestinationSelected: (value) => setState(() => destination = value),
+          destinations: [
+            NavigationRailDestination(
+              icon: const Icon(Icons.home_outlined),
+              label: Text(l10n.home),
+            ),
+            NavigationRailDestination(
+              icon: const Icon(Icons.map_outlined),
+              label: Text(l10n.designMap),
+            ),
+          ],
+        ),
       ),
     ];
     return Column(

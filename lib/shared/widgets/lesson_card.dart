@@ -41,7 +41,7 @@ class LessonCard extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.schedule_rounded,
-                      size: t.space16 + t.space4,
+                      size: t.smallIconSize,
                       color: color,
                     ),
                     SizedBox(width: t.space8),
@@ -58,11 +58,10 @@ class LessonCard extends StatelessWidget {
                 ),
                 Text(tr(context, lesson.typeLabel), style: text.bodySmall),
                 if (isCurrent)
-                  Text(
-                    strings(context).currentClass,
-                    style: text.labelMedium?.copyWith(
-                      color: t.readableSupportive,
-                    ),
+                  ui.StatusIndicator(
+                    label: strings(context).currentClass,
+                    icon: Icons.schedule_rounded,
+                    tone: CampusStatusTone.info,
                   ),
                 if (isPast)
                   Text(strings(context).pastClass, style: text.bodySmall),

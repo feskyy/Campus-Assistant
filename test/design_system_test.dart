@@ -8,11 +8,161 @@ import 'package:campus_assistant/learning/design/design_showcase_screen.dart';
 import 'package:campus_assistant/main.dart';
 import 'package:campus_assistant/shared/widgets/ui/ui.dart' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  double contrast(Color a, Color b) {
+    final first = a.computeLuminance();
+    final second = b.computeLuminance();
+    return (math.max(first, second) + .05) / (math.min(first, second) + .05);
+  }
+
+  test('text and semantic status pairs meet AA on their target surfaces', () {
+    for (final t in [CampusTokens.light, CampusTokens.dark]) {
+      for (final surface in [
+        t.background,
+        t.surface,
+        t.surface2,
+        t.heroStart,
+        t.heroEnd,
+      ]) {
+        for (final foreground in [t.text, t.secondary, t.muted]) {
+          expect(contrast(foreground, surface), greaterThanOrEqualTo(4.5));
+        }
+      }
+      expect(contrast(t.onAccent, t.accent), greaterThanOrEqualTo(4.5));
+      expect(contrast(t.onSupportive, t.supportive), greaterThanOrEqualTo(4.5));
+      expect(contrast(t.outline, t.surface), greaterThanOrEqualTo(3));
+      for (final status in CampusStatusTone.values) {
+        expect(
+          contrast(t.statusColor(status), t.statusSurface(status)),
+          greaterThanOrEqualTo(4.5),
+          reason: '$status on its tinted surface',
+        );
+      }
+    }
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      final scheme = theme.colorScheme;
+      for (final state in [
+        WidgetState.hovered,
+        WidgetState.pressed,
+        WidgetState.focused,
+      ]) {
+        final overlay = theme.filledButtonTheme.style!.overlayColor!.resolve({
+          state,
+        })!;
+        final surface = Color.alphaBlend(overlay, scheme.primary);
+        expect(contrast(scheme.onPrimary, surface), greaterThanOrEqualTo(4.5));
+      }
+    }
+    expect(AppTheme.light.textTheme.titleLarge?.fontFamily, 'Poppins');
+    expect(AppTheme.light.textTheme.titleLarge?.fontFamilyFallback, ['Inter']);
+    expect(AppTheme.dark.textTheme.bodyMedium?.fontFamily, 'Inter');
+  });
+
+  for (final width in [320.0, 360.0, 390.0, 768.0, 1280.0]) {
+    testWidgets('comparison gallery fits width $width at 1.5 text scale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 820);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          locale: Locale(width == 390 ? 'en' : 'ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.5)),
+            child: child!,
+          ),
+          home: const DesignShowcaseScreen(),
+        ),
+      );
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/images/design_campus.jpg'),
+          tester.element(find.byType(DesignComponentGallery).first),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsNWidgets(2));
+      expect(find.byType(NavigationRail), findsNWidgets(2));
+      expect(find.byType(ui.StatusIndicator), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+    'keyboard focus, minimum tap target and reduced motion are visible',
+    (tester) async {
+      final action = FocusNode();
+      final input = FocusNode();
+      addTearDown(action.dispose);
+      addTearDown(input.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Column(
+              children: [
+                FilledButton(
+                  focusNode: action,
+                  onPressed: () {},
+                  child: const Text('Action'),
+                ),
+                TextField(focusNode: input),
+                const ui.CampusLoadingBar(),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(action.hasFocus, isTrue);
+      final button = find.byType(FilledButton);
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      final theme = Theme.of(tester.element(button));
+      expect(
+        theme.filledButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.focused,
+        }),
+        isNotNull,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(input.hasFocus, isTrue);
+      expect(theme.inputDecorationTheme.focusedBorder!.borderSide.width, 2);
+      expect(
+        CampusTokens.of(tester.element(button))
+            .motionDuration(tester.element(button)),
+        Duration.zero,
+      );
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        isNotNull,
+      );
+    },
+  );
+
   for (final theme in [AppTheme.light, AppTheme.dark]) {
     testWidgets(
       '${theme.brightness}: every component fits 320dp at 1.5 text scale',
@@ -142,10 +292,9 @@ void main() {
           await tester.scrollUntilVisible(
             find.byType(type),
             300,
-            scrollable: find.descendant(
-              of: scroll,
-              matching: find.byType(Scrollable),
-            ),
+            scrollable: find
+                .descendant(of: scroll, matching: find.byType(Scrollable))
+                .first,
           );
           await tester.pumpAndSettle();
           expect(
@@ -171,9 +320,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     final categories = find.byType(ui.CategoryChip);
-    await tester.tap(
-      find.descendant(of: categories.at(1), matching: find.byType(InkWell)),
+    final categoryControl = find.descendant(
+      of: categories.at(1),
+      matching: find.byType(InkWell),
     );
+    await tester.ensureVisible(categoryControl);
+    await tester.tap(categoryControl);
     await tester.pumpAndSettle();
     expect(tester.widget<ui.CategoryChip>(categories.at(1)).selected, isTrue);
     expect(tester.widget<ui.CategoryChip>(categories.first).selected, isFalse);

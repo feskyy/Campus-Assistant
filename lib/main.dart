@@ -1,3 +1,6 @@
+import 'package:campus_assistant/features/tasks/presentation/tasks_section.dart';
+import 'package:campus_assistant/core/di/auth_providers.dart'
+    show profileSessionProvider;
 import 'package:campus_assistant/features/schedule/presentation/entity_detail_screen.dart';
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:campus_assistant/learning/design/design_showcase_screen.dart';
@@ -103,6 +106,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: Routes.home,
                 path: Routes.paths[Routes.home]!,
                 builder: (_, _) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    name: Routes.tasks,
+                    path: 'tasks',
+                    builder: (_, _) => const PersonalTasksScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -164,23 +174,28 @@ class CampusAssistantApp extends ConsumerWidget {
   const CampusAssistantApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(profileSessionProvider, (previous, next) {
+      if (previous != null && !identical(previous, next)) {
+        messengerKey.currentState?.clearSnackBars();
+        messengerKey.currentState?.removeCurrentSnackBar();
+      }
+    });
     ref.listen(notificationRoutesProvider, (_, value) {
-      value.whenData(
-        (destination) => ref
-            .read(routerProvider)
-            .goNamed(
-              destination.name,
-              pathParameters: destination.pathParameters,
-              queryParameters: destination.queryParameters,
-            ),
-      );
+      final destination = value.asData?.value;
+      if (destination == null) return;
+      ref
+          .read(routerProvider)
+          .goNamed(
+            destination.name,
+            pathParameters: destination.pathParameters,
+            queryParameters: destination.queryParameters,
+          );
     });
     ref.listen(notificationMessagesProvider, (_, value) {
-      value.whenData(
-        (text) => messengerKey.currentState?.showSnackBar(
-          SnackBar(content: Text(text)),
-        ),
-      );
+      final text = value.asData?.value;
+      if (text != null) {
+        messengerKey.currentState?.showSnackBar(SnackBar(content: Text(text)));
+      }
     });
     return MaterialApp.router(
       scaffoldMessengerKey: messengerKey,
@@ -206,6 +221,13 @@ class AppShell extends StatelessWidget {
     Icons.calendar_today_rounded,
     Icons.article_rounded,
     Icons.near_me_rounded,
+    Icons.person_outline_rounded,
+  ];
+  static const mobileIcons = [
+    Icons.home_outlined,
+    Icons.calendar_today_outlined,
+    Icons.article_outlined,
+    Icons.map_outlined,
     Icons.person_outline_rounded,
   ];
   static const activeIcons = [
@@ -252,33 +274,31 @@ class AppShell extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const VerticalDivider(width: 1),
+                  VerticalDivider(width: t.hairline),
                   Expanded(child: navigationShell),
                 ],
               )
             : navigationShell,
-        bottomNavigationBar: wide
+        bottomNavigationBar: wide || MediaQuery.viewInsetsOf(context).bottom > 0
             ? null
-            : DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
+            : SafeArea(
+                top: false,
+                minimum: EdgeInsets.fromLTRB(
+                  t.space8,
+                  t.space8,
+                  t.space8,
+                  t.space8,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(t.cardRadius),
-                  ),
+                  borderRadius: BorderRadius.circular(t.cardRadius),
                   child: NavigationBar(
+                    animationDuration: t.motionDuration(context),
                     selectedIndex: navigationShell.currentIndex,
                     onDestinationSelected: navigationShell.goBranch,
                     destinations: List.generate(
                       labels.length,
                       (i) => NavigationDestination(
-                        icon: Icon(icons[i], size: 22),
-                        selectedIcon: Icon(activeIcons[i], size: 22),
+                        icon: Icon(mobileIcons[i]),
                         label: labels[i],
                       ),
                     ),

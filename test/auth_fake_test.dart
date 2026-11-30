@@ -88,16 +88,19 @@ class RecordingNotificationRepository implements NotificationRepository {
   final owners = <String>[];
 
   @override
-  Stream<String> messages(String uid) {
-    owners.add(uid);
+  Stream<PushEvent> events(ProfileSession session, bool Function() isCurrent) {
+    owners.add(session.uid);
     return const Stream.empty();
   }
 
   @override
-  Stream<Map<String, Object?>> openedMessages() => const Stream.empty();
+  Future<void> enable(
+    ProfileSession session,
+    bool Function() isCurrent,
+  ) async {}
 
   @override
-  Future<void> setEnabled(String uid, bool enabled) async {}
+  Future<void> disable(ProfileSession session) async {}
 }
 
 void main() {

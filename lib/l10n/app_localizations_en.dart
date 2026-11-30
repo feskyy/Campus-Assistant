@@ -395,6 +395,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get designPalette => 'Color palette';
+
+  @override
+  String get designTypography => 'Typography';
+
+  @override
+  String get designButtons => 'Buttons';
+
+  @override
+  String get designSecondary => 'Secondary';
+
+  @override
+  String get designOutline => 'Outline';
+
+  @override
+  String get designTextAction => 'Text action';
+
+  @override
+  String get designDisabled => 'Disabled';
+
+  @override
+  String get designInputs => 'Input fields';
+
+  @override
+  String get designSearch => 'Search the campus';
+
+  @override
+  String get designFieldError => 'Check the room number';
+
+  @override
+  String get designCards => 'Cards';
+
+  @override
+  String get designLesson => 'Introduction to design';
+
+  @override
+  String get designTeacher => 'Alex Morgan';
+
+  @override
+  String get designTask => 'Prepare for the seminar';
+
+  @override
+  String get designNavigation => 'Navigation';
+
+  @override
+  String get designDialog => 'Dialog';
+
+  @override
+  String get designSheet => 'Bottom sheet';
+
+  @override
+  String get designLoading => 'Loading timetable';
+
+  @override
+  String get designOffline => 'Offline · saved timetable';
+
+  @override
   String get designTitle => 'Component gallery';
 
   @override
@@ -852,6 +909,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasksCollapse => 'Show less';
+
+  @override
+  String get homeLessonDetails => 'Class details';
+
+  @override
+  String get homeNoRemainingClasses => 'No more classes today';
 
   @override
   String get homeCampusNews => 'On campus';

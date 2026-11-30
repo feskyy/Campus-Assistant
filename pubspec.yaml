@@ -88,7 +88,10 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/fonts/OFL.txt
+    - assets/fonts/Poppins-OFL.txt
     - assets/images/design_campus.jpg
+    - assets/images/home_study.png
     - assets/images/news/
     - assets/images/events/
     - assets/images/buildings/
@@ -98,6 +101,16 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

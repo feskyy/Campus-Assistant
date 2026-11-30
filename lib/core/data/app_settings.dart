@@ -58,14 +58,16 @@ class AppSettingsController extends Notifier<AppSettings> {
 
   Future<void> _save(
     Future<bool> Function(SharedPreferences) write,
-    AppSettings Function(AppSettings) update,
-  ) {
+    AppSettings Function(AppSettings) update, {
+    bool Function()? isCurrent,
+  }) {
     final prefs = ref.read(sharedPreferencesProvider);
     final operation = _pending.then((_) async {
+      if (isCurrent?.call() == false) return;
       if (!await write(prefs)) {
         throw const FormatException('Не удалось сохранить настройки');
       }
-      if (ref.mounted) state = update(state);
+      if (ref.mounted && isCurrent?.call() != false) state = update(state);
     });
     _pending = operation.catchError((Object _) {});
     return operation;
@@ -81,7 +83,11 @@ class AppSettingsController extends Notifier<AppSettings> {
   );
   Future<void> setSelectedGroup(String group) =>
       ref.read(userDataProvider.notifier).setGroup(group);
-  Future<void> setNotifications(bool enabled, {required String owner}) => _save(
+  Future<void> setNotifications(
+    bool enabled, {
+    required String owner,
+    bool Function()? isCurrent,
+  }) => _save(
     (prefs) async {
       if (!await prefs.setString('notifications_owner', owner)) return false;
       return prefs.setBool('notifications_enabled', enabled);
@@ -90,5 +96,6 @@ class AppSettingsController extends Notifier<AppSettings> {
       notificationsEnabled: enabled,
       notificationsOwner: owner,
     ),
+    isCurrent: isCurrent,
   );
 }

@@ -1,3 +1,5 @@
+import 'package:campus_assistant/core/di/preferences_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:campus_assistant/core/di/auth_providers.dart';
 import 'package:campus_assistant/core/data/user_repository.dart';
 import 'package:campus_assistant/core/data/notification_repository.dart';
@@ -9,7 +11,7 @@ final userRepositoryProvider = Provider<UserRepository>(
   (ref) => FirebaseUserRepository(),
 );
 final notificationRepositoryProvider = Provider<NotificationRepository>(
-  (ref) => FirebaseNotificationRepository(),
+  (ref) => FirebaseNotificationRepository(ref.watch(sharedPreferencesProvider)),
 );
 
 final _profileNameProvider =
@@ -31,3 +33,6 @@ final displayProfileProvider = Provider.autoDispose<UserProfile?>((ref) {
   if (name == null) return auth;
   return UserProfile(uid: auth.uid, email: auth.email, displayName: name);
 });
+
+bool get androidPushSupported =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;

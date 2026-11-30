@@ -24,8 +24,15 @@ Future<void> editPersonalTask(
 );
 
 class TasksSection extends ConsumerStatefulWidget {
-  const TasksSection({super.key, this.day});
+  const TasksSection({
+    super.key,
+    this.day,
+    this.onViewAll,
+    this.showAll = false,
+  });
   final DateTime? day;
+  final VoidCallback? onViewAll;
+  final bool showAll;
   @override
   ConsumerState<TasksSection> createState() => _TasksSectionState();
 }
@@ -45,7 +52,11 @@ class _TasksSectionState extends ConsumerState<TasksSection> {
             SizedBox(width: t.space8),
             TextButton.icon(
               key: ValueKey(
-                widget.day == null ? 'add-home-task' : 'add-day-task',
+                widget.showAll
+                    ? 'add-list-task'
+                    : widget.day == null
+                    ? 'add-home-task'
+                    : 'add-day-task',
               ),
               onPressed: () => editPersonalTask(context, day: widget.day),
               icon: const Icon(Icons.add_rounded),
@@ -57,7 +68,7 @@ class _TasksSectionState extends ConsumerState<TasksSection> {
         ref
             .watch(personalTasksProvider)
             .when(
-              loading: () => const LinearProgressIndicator(),
+              loading: () => const ui.CampusLoadingBar(),
               error: (_, _) => ui.ErrorState(
                 title: l.tasksLoadError,
                 message: l.tasksLocalHint,
@@ -84,7 +95,39 @@ class _TasksSectionState extends ConsumerState<TasksSection> {
                             ? -1
                             : a.dueDate!.compareTo(b.dueDate!);
                       });
-                final visible = expanded ? items : items.take(4);
+                final overview = widget.onViewAll != null;
+                final visible = overview
+                    ? items.where((task) => !task.completed).take(3)
+                    : widget.showAll || expanded
+                    ? items
+                    : items.take(4);
+                if (overview) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (visible.isEmpty)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: t.taskSurface,
+                            borderRadius: BorderRadius.circular(t.cardRadius),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(t.space16),
+                            child: Text(l.tasksEmpty),
+                          ),
+                        ),
+                      for (final task in visible)
+                        _TaskRow(key: ValueKey(task.id), task: task, now: now),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          onPressed: widget.onViewAll,
+                          child: Text(l.tasksShowAll),
+                        ),
+                      ),
+                    ],
+                  );
+                }
                 return ui.CampusCard(
                   padding: EdgeInsets.zero,
                   child: Column(
@@ -101,7 +144,7 @@ class _TasksSectionState extends ConsumerState<TasksSection> {
                       ),
                       for (final task in visible)
                         _TaskRow(key: ValueKey(task.id), task: task, now: now),
-                      if (items.length > 4)
+                      if (!widget.showAll && items.length > 4)
                         TextButton(
                           onPressed: () => setState(() => expanded = !expanded),
                           child: Text(
@@ -121,6 +164,27 @@ class _TasksSectionState extends ConsumerState<TasksSection> {
               },
             ),
       ],
+    );
+  }
+}
+
+class PersonalTasksScreen extends StatelessWidget {
+  const PersonalTasksScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CampusTokens.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(strings(context).tasksTitle)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: CampusTokens.pageWidth),
+          child: ListView(
+            padding: EdgeInsets.all(t.space16),
+            children: const [TasksSection(showAll: true)],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -159,7 +223,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> {
         !task.completed &&
         task.dueDate != null &&
         task.dueDate!.isBefore(DateUtils.dateOnly(widget.now));
-    return Padding(
+    return ui.CampusCard(
       key: ValueKey('task:${task.id}'),
       padding: EdgeInsets.symmetric(horizontal: t.space8, vertical: t.space4),
       child: Row(
@@ -198,7 +262,8 @@ class _TaskRowState extends ConsumerState<_TaskRow> {
                       task.dueDate == null
                           ? l.tasksNoDate
                           : '${overdue ? '${l.tasksOverdue} · ' : ''}${MaterialLocalizations.of(context).formatCompactDate(task.dueDate!)}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: overdue ? t.warning : t.muted),
                     ),
                   ],
                 ),

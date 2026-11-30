@@ -86,3 +86,55 @@ class _StateContent extends StatelessWidget {
     );
   }
 }
+
+/// A status stays legible without relying on color alone.
+class StatusIndicator extends StatelessWidget {
+  const StatusIndicator({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.tone,
+  });
+  final String label;
+  final IconData icon;
+  final CampusStatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CampusTokens.of(context);
+    final color = t.statusColor(tone);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.statusSurface(tone),
+        borderRadius: BorderRadius.circular(t.fieldRadius),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: t.space8, vertical: t.space4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: t.smallIconSize),
+            SizedBox(width: t.space8),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: color),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CampusLoadingBar extends StatelessWidget {
+  const CampusLoadingBar({super.key, this.value});
+  final double? value;
+  @override
+  Widget build(BuildContext context) => LinearProgressIndicator(
+    value: value ?? (MediaQuery.disableAnimationsOf(context) ? .25 : null),
+  );
+}

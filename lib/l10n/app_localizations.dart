@@ -806,6 +806,120 @@ abstract class AppLocalizations {
   /// **'Этаж {floor}'**
   String floorLabel(String floor);
 
+  /// No description provided for @designPalette.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цветовая палитра'**
+  String get designPalette;
+
+  /// No description provided for @designTypography.
+  ///
+  /// In ru, this message translates to:
+  /// **'Типографика'**
+  String get designTypography;
+
+  /// No description provided for @designButtons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кнопки'**
+  String get designButtons;
+
+  /// No description provided for @designSecondary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вторичная'**
+  String get designSecondary;
+
+  /// No description provided for @designOutline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контурная'**
+  String get designOutline;
+
+  /// No description provided for @designTextAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текстовая'**
+  String get designTextAction;
+
+  /// No description provided for @designDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступна'**
+  String get designDisabled;
+
+  /// No description provided for @designInputs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поля ввода'**
+  String get designInputs;
+
+  /// No description provided for @designSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по кампусу'**
+  String get designSearch;
+
+  /// No description provided for @designFieldError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте номер аудитории'**
+  String get designFieldError;
+
+  /// No description provided for @designCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки'**
+  String get designCards;
+
+  /// No description provided for @designLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введение в дизайн'**
+  String get designLesson;
+
+  /// No description provided for @designTeacher.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алекс Морган'**
+  String get designTeacher;
+
+  /// No description provided for @designTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовиться к семинару'**
+  String get designTask;
+
+  /// No description provided for @designNavigation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Навигация'**
+  String get designNavigation;
+
+  /// No description provided for @designDialog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диалог'**
+  String get designDialog;
+
+  /// No description provided for @designSheet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нижняя панель'**
+  String get designSheet;
+
+  /// No description provided for @designLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка расписания'**
+  String get designLoading;
+
+  /// No description provided for @designOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Офлайн · сохранённое расписание'**
+  String get designOffline;
+
   /// No description provided for @designTitle.
   ///
   /// In ru, this message translates to:
@@ -1693,6 +1807,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Свернуть'**
   String get tasksCollapse;
+
+  /// No description provided for @homeLessonDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'О занятии'**
+  String get homeLessonDetails;
+
+  /// No description provided for @homeNoRemainingClasses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Других занятий сегодня нет'**
+  String get homeNoRemainingClasses;
 
   /// No description provided for @homeCampusNews.
   ///

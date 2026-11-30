@@ -1,3 +1,4 @@
+import 'package:campus_assistant/features/home/presentation/home_lessons.dart';
 import 'package:campus_assistant/core/data/static_data.dart';
 
 import 'image_test_support.dart';
@@ -14,8 +15,12 @@ import 'package:campus_assistant/shared/widgets/ui/ui.dart';
 void main() {
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     for (final size in [
+      const Size(320, 640),
       const Size(360, 640),
-      const Size(411, 891),
+      const Size(390, 844),
+      const Size(412, 891),
+      const Size(600, 900),
+      const Size(768, 1024),
       const Size(800, 1280),
       const Size(1280, 800),
     ]) {
@@ -41,7 +46,7 @@ void main() {
             .enterDemo();
         await settleCampus(tester);
         expect(tester.takeException(), isNull);
-        expect(find.byType(HeroBanner), findsOneWidget);
+        expect(find.byType(FeaturedLesson), findsOneWidget);
         final homeScroll = find.byType(Scrollable).first;
         for (var i = 0; i < 5; i++) {
           await tester.drag(homeScroll, const Offset(0, -500));

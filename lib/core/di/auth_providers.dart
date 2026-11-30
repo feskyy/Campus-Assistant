@@ -1,3 +1,6 @@
+export 'package:campus_assistant/core/domain/auth_repository.dart'
+    show ProfileSession;
+
 import 'package:campus_assistant/core/data/firebase_services.dart'
     show FirebaseAuthRepository;
 import 'package:campus_assistant/core/domain/auth_repository.dart';
@@ -14,12 +17,6 @@ final authUserChangesProvider = StreamProvider<UserProfile?>((ref) {
   if (!ref.watch(firebaseReadyProvider)) return const Stream.empty();
   return ref.watch(authRepositoryProvider).watchUser();
 });
-
-/// Identity changes across sessions even when the same UID signs in again.
-class ProfileSession {
-  ProfileSession(this.uid);
-  final String uid;
-}
 
 final authProfileStateProvider =
     NotifierProvider<

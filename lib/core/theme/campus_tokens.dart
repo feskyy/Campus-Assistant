@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+enum CampusStatusTone { success, warning, error, info, neutral }
+
 @immutable
 class CampusTokens extends ThemeExtension<CampusTokens> {
   const CampusTokens({
@@ -10,20 +12,22 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
     required this.border,
     required this.text,
     required this.secondary,
+    required this.muted,
     required this.accent,
     required this.onAccent,
     required this.heroStart,
     required this.heroEnd,
-    this.success = const Color(0xFF12B76A),
-    this.warning = const Color(0xFFF79009),
-    this.error = const Color(0xFFF04438),
-    this.cardRadius = 24,
+    required this.success,
+    required this.warning,
+    required this.error,
+    required this.info,
+    this.cardRadius = defaultCardRadius,
     this.fieldRadius = 16,
     this.pillRadius = 999,
     this.space4 = 4,
     this.space8 = 8,
     this.space16 = 16,
-    this.space24 = 24,
+    this.space24 = sectionGap,
   });
   final bool isDark;
   final Color background,
@@ -32,9 +36,10 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
       border,
       text,
       secondary,
+      muted,
       accent,
       onAccent;
-  final Color success, warning, error, heroStart, heroEnd;
+  final Color success, warning, error, info, heroStart, heroEnd;
   final double cardRadius,
       fieldRadius,
       pillRadius,
@@ -42,31 +47,63 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
       space8,
       space16,
       space24;
+  static const navy = Color(0xFF151632);
+  static const purple = Color(0xFF8978EB);
+  static const lavender = Color(0xFFEAE1F7);
+  static const iceBlue = Color(0xFFDCEAF9);
+  static const mint = Color(0xFFCFE5E1);
+  static const pink = Color(0xFFFAD8E8);
+  static const periwinkle = Color(0xFFCBC6FA);
+  static const charcoal = Color(0xFF27272B);
+  static const navigationInk = Color(0xFFF8F4FD);
+  static const navigationSelected = Color(0xFF6755BD);
+  Color get taskSurface => isDark ? const Color(0xFF382840) : pink;
+  static const headingFont = 'Poppins';
+  static const bodyFont = 'Inter';
+  static const fontFallback = [bodyFont];
+  static const standardMotion = Duration(milliseconds: 180);
+  static const pageWidth = 800.0;
+  static const sectionHeadingSize = 18.0;
+  static const defaultCardRadius = 24.0;
+  static const defaultHeroRadius = 28.0;
+  static const defaultPageInset = 20.0;
+  static const sectionGap = 24.0;
+
   static const light = CampusTokens(
     isDark: false,
-    background: Color(0xFFF7F8FC),
+    background: Color(0xFFF5F5FA),
     surface: Color(0xFFFFFFFF),
-    surface2: Color(0xFFEEF0F7),
-    border: Color(0xFFE5EAF2),
-    text: Color(0xFF172033),
-    secondary: Color(0xFF63738A),
-    accent: Color(0xFF635BDB),
+    surface2: Color(0xFFF2EDF8),
+    border: Color(0xFFDED6E8),
+    text: navy,
+    secondary: Color(0xFF514861),
+    muted: Color(0xFF61566E),
+    accent: Color(0xFF5B46A6),
     onAccent: Color(0xFFFFFFFF),
-    heroStart: Color(0xFFEEEAFE),
-    heroEnd: Color(0xFFE7E2FC),
+    heroStart: lavender,
+    heroEnd: iceBlue,
+    success: Color(0xFF196341),
+    warning: Color(0xFF79490D),
+    error: Color(0xFF9F344C),
+    info: Color(0xFF265D79),
   );
   static const dark = CampusTokens(
     isDark: true,
-    background: Color(0xFF0B1020),
-    surface: Color(0xFF141B2D),
-    surface2: Color(0xFF1B253A),
-    border: Color(0xFF2A3448),
-    text: Color(0xFFF8FAFC),
-    secondary: Color(0xFF94A3B8),
-    accent: Color(0xFF8B7CFF),
-    onAccent: Color(0xFF08142E),
-    heroStart: Color(0xFF252344),
-    heroEnd: Color(0xFF1B2036),
+    background: navy,
+    surface: Color(0xFF201F3B),
+    surface2: Color(0xFF2C284A),
+    border: Color(0xFF494361),
+    text: Color(0xFFF8F4FD),
+    secondary: Color(0xFFD2C7E1),
+    muted: Color(0xFFB4A8C6),
+    accent: Color(0xFFC8A9F3),
+    onAccent: navy,
+    heroStart: Color(0xFF352A53),
+    heroEnd: Color(0xFF223649),
+    success: Color(0xFF91D8B3),
+    warning: Color(0xFFFFCB84),
+    error: Color(0xFFFFA8BB),
+    info: Color(0xFF9AD6EF),
   );
   static CampusTokens of(BuildContext context) =>
       Theme.of(context).extension<CampusTokens>() ??
@@ -76,14 +113,31 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
   Color get photoText => const Color(0xFFFFFFFF);
   Color get photoControl => photoInk.withValues(alpha: 0.72);
   Color get photoOverlay => photoInk.withValues(alpha: isDark ? 0.10 : 0);
-  // Strengthen the secondary role on tinted surfaces to preserve AA contrast.
-  Color get readableSecondary => isDark
-      ? secondary
-      : Color.alphaBlend(photoInk.withValues(alpha: 0.08), secondary);
-  Color get supportive =>
-      isDark ? const Color(0xFF4FD1C5) : const Color(0xFF0F9D92);
-  Color get onSupportive => const Color(0xFF08142E);
-  Color get readableSupportive => isDark ? supportive : const Color(0xFF08776F);
+  Color get readableSecondary => secondary;
+  Color get supportive => isDark ? const Color(0xFF334B63) : iceBlue;
+  Color get onSupportive => isDark ? text : info;
+  Color get readableSupportive => success;
+  Color get outline => muted;
+  Color get shadow => photoInk.withValues(alpha: isDark ? 0 : 0.06);
+  double get flatElevation => 0;
+  double get cardElevation => isDark ? flatElevation : 1;
+  double get iconSize => 24;
+  double get smallIconSize => 20;
+  double get focusWidth => 2;
+  double get heroRadius => defaultHeroRadius;
+  double get pageInset => defaultPageInset;
+
+  Color statusColor(CampusStatusTone tone) => switch (tone) {
+    CampusStatusTone.success => success,
+    CampusStatusTone.warning => warning,
+    CampusStatusTone.error => error,
+    CampusStatusTone.info => info,
+    CampusStatusTone.neutral => muted,
+  };
+
+  Color statusSurface(CampusStatusTone tone) =>
+      Color.alphaBlend(statusColor(tone).withValues(alpha: 0.09), surface);
+
   Duration motionDuration(BuildContext context) =>
       (MediaQuery.maybeDisableAnimationsOf(context) ??
           WidgetsBinding
@@ -92,11 +146,12 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
               .accessibilityFeatures
               .disableAnimations)
       ? Duration.zero
-      : const Duration(milliseconds: 180);
+      : standardMotion;
   Color get onStatus => const Color(0xFF08142E);
   TextStyle get sectionStyle => TextStyle(
-    fontFamily: 'Inter',
-    fontSize: 18,
+    fontFamily: headingFont,
+    fontFamilyFallback: fontFallback,
+    fontSize: sectionHeadingSize,
     fontWeight: FontWeight.w700,
     height: 1.3,
     color: text,
@@ -134,11 +189,13 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
     Color? border,
     Color? text,
     Color? secondary,
+    Color? muted,
     Color? accent,
     Color? onAccent,
     Color? success,
     Color? warning,
     Color? error,
+    Color? info,
     Color? heroStart,
     Color? heroEnd,
     double? cardRadius,
@@ -156,11 +213,13 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
     border: border ?? this.border,
     text: text ?? this.text,
     secondary: secondary ?? this.secondary,
+    muted: muted ?? this.muted,
     accent: accent ?? this.accent,
     onAccent: onAccent ?? this.onAccent,
     success: success ?? this.success,
     warning: warning ?? this.warning,
     error: error ?? this.error,
+    info: info ?? this.info,
     heroStart: heroStart ?? this.heroStart,
     heroEnd: heroEnd ?? this.heroEnd,
     cardRadius: cardRadius ?? this.cardRadius,
@@ -185,11 +244,13 @@ class CampusTokens extends ThemeExtension<CampusTokens> {
       border: Color.lerp(border, other.border, t)!,
       text: Color.lerp(text, other.text, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
+      muted: Color.lerp(muted, other.muted, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       error: Color.lerp(error, other.error, t)!,
+      info: Color.lerp(info, other.info, t)!,
       heroStart: Color.lerp(heroStart, other.heroStart, t)!,
       heroEnd: Color.lerp(heroEnd, other.heroEnd, t)!,
       cardRadius: mix(cardRadius, other.cardRadius),

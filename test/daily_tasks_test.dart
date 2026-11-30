@@ -1,3 +1,5 @@
+import 'package:campus_assistant/features/tasks/presentation/tasks_section.dart';
+
 import 'dart:async';
 
 import 'image_test_support.dart';
@@ -15,7 +17,7 @@ import 'package:campus_assistant/core/domain/local_store.dart';
 import 'package:campus_assistant/core/router/routes.dart';
 import 'package:campus_assistant/features/tasks/data/local_task_repository.dart';
 import 'package:campus_assistant/features/tasks/domain/personal_task.dart';
-import 'package:campus_assistant/shared/widgets/lesson_card.dart';
+import 'package:campus_assistant/features/home/presentation/home_lessons.dart';
 import 'package:campus_assistant/main.dart';
 
 Future<ProviderContainer> app(WidgetTester tester, ThemeMode theme) async {
@@ -239,7 +241,7 @@ void main() {
       const Size(1280, 800),
     ]) {
       testWidgets(
-        '${theme.name} $size alignment: full-width lessons and seven equal weekday cells at 1.6',
+        '${theme.name} $size alignment: full-width timeline and seven equal weekday cells at 1.6',
         (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
@@ -248,13 +250,22 @@ void main() {
           addTearDown(tester.view.resetDevicePixelRatio);
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           final container = await app(tester, theme);
-          await tester.scrollUntilVisible(
-            find.byType(LessonCard),
-            200,
-            scrollable: find.byType(Scrollable).first,
-          );
+          final entries = find.byType(HomeTimelineEntry);
+          for (
+            var attempt = 0;
+            attempt < 8 && entries.evaluate().isEmpty;
+            attempt++
+          ) {
+            await tester.drag(
+              find.byType(Scrollable).first,
+              const Offset(0, -200),
+            );
+            await settleCampus(tester);
+          }
+          expect(entries, findsWidgets);
+          await tester.ensureVisible(entries.first);
           await settleCampus(tester);
-          final lessonRect = tester.getRect(find.byType(LessonCard).first);
+          final lessonRect = tester.getRect(entries.first);
           expect(
             lessonRect.width,
             greaterThan(size.width < 840 ? size.width - 80 : 600),
@@ -342,6 +353,13 @@ void main() {
           (await container.read(personalTasksProvider.future)).single.completed,
           isTrue,
         );
+        expect(find.byKey(ValueKey('task:${task.id}')), findsNothing);
+        final all = find.text('Показать все задачи');
+        await tester.ensureVisible(all);
+        await tester.tap(all);
+        await settleCampus(tester);
+        expect(find.byType(PersonalTasksScreen), findsOneWidget);
+        expect(find.byKey(ValueKey('task:${task.id}')), findsOneWidget);
         await tester.tap(
           find.byTooltip('Действия задачи: Личный отчёт обновлён'),
         );
@@ -352,6 +370,9 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
         await settleCampus(tester);
         expect(await container.read(personalTasksProvider.future), isEmpty);
+        container.read(routerProvider).pop();
+        await settleCampus(tester);
+        expect(find.byKey(const ValueKey('add-home-task')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       },

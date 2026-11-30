@@ -18,8 +18,8 @@ class AppTheme {
           onPrimaryContainer: tokens.text,
           secondary: tokens.supportive,
           onSecondary: tokens.onSupportive,
-          secondaryContainer: tokens.surface2,
-          onSecondaryContainer: tokens.text,
+          secondaryContainer: tokens.supportive,
+          onSecondaryContainer: tokens.onSupportive,
           tertiary: tokens.accent,
           onTertiary: tokens.onAccent,
           tertiaryContainer: tokens.surface2,
@@ -32,102 +32,68 @@ class AppTheme {
           surfaceContainer: tokens.surface2,
           surfaceContainerHigh: tokens.surface2,
           surfaceContainerHighest: tokens.surface2,
-          outline: tokens.readableSecondary,
+          outline: tokens.outline,
           outlineVariant: tokens.border,
           error: tokens.error,
-          onError: tokens.onStatus,
-          errorContainer: tokens.surface2,
-          onErrorContainer: tokens.text,
+          onError: tokens.isDark ? tokens.background : tokens.surface,
+          errorContainer: tokens.statusSurface(CampusStatusTone.error),
+          onErrorContainer: tokens.error,
           surfaceTint: tokens.transparent,
         );
-    final text =
-        TextTheme(
-              headlineLarge: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w700,
-                height: 1.2,
-              ),
-              headlineMedium: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-              ),
-              headlineSmall: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-              ),
-              titleLarge: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-              ),
-              // Legacy DropdownButton uses titleMedium. Keep its compatible
-              // size; new section headings use CampusTokens.sectionStyle.
-              titleMedium: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
-              ),
-              titleSmall: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                height: 1.4,
-              ),
-              bodyLarge: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
-                height: 1.5,
-              ),
-              bodyMedium: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
-                height: 1.5,
-              ),
-              bodySmall: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-                color: tokens.readableSecondary,
-              ),
-              labelLarge: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                height: 1.3,
-              ),
-              labelMedium: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-                color: tokens.readableSecondary,
-              ),
-              labelSmall: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                height: 1.3,
-              ),
-            )
-            .apply(
-              fontFamily: 'Inter',
-              bodyColor: tokens.text,
-              displayColor: tokens.text,
-            )
-            .copyWith(
-              bodySmall: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-                color: tokens.readableSecondary,
-              ),
-              labelMedium: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-                color: tokens.readableSecondary,
-              ),
-            );
+    TextStyle heading(
+      double size,
+      double height, [
+      FontWeight weight = FontWeight.w700,
+    ]) => TextStyle(
+      fontFamily: CampusTokens.headingFont,
+      fontFamilyFallback: CampusTokens.fontFallback,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      color: tokens.text,
+    );
+    TextStyle body(double size, double height, {bool quiet = false}) =>
+        TextStyle(
+          fontFamily: CampusTokens.bodyFont,
+          fontSize: size,
+          fontWeight: quiet ? FontWeight.w500 : FontWeight.w400,
+          height: height,
+          color: quiet ? tokens.muted : tokens.text,
+        );
+    final text = TextTheme(
+      displaySmall: heading(32, 1.2, FontWeight.w400),
+      headlineLarge: heading(32, 1.2),
+      headlineMedium: heading(24, 1.25),
+      headlineSmall: heading(24, 1.25),
+      titleLarge: heading(24, 1.25),
+      titleMedium: heading(16, 1.3),
+      titleSmall: heading(15, 1.4, FontWeight.w600),
+      bodyLarge: body(15, 1.5),
+      bodyMedium: body(15, 1.5),
+      bodySmall: body(13, 1.4, quiet: true),
+      labelLarge: heading(15, 1.3, FontWeight.w500),
+      labelMedium: body(13, 1.4, quiet: true),
+      labelSmall: body(11, 1.3, quiet: true),
+    );
+    final tapSize = Size.square(tokens.tapExtent);
+    final buttonPadding = EdgeInsets.symmetric(
+      horizontal: tokens.space16,
+      vertical: tokens.space8,
+    );
+    WidgetStateProperty<Color?> interaction(Color ink) =>
+        WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return null;
+          if (states.contains(WidgetState.focused)) {
+            return ink.withValues(alpha: 0.20);
+          }
+          if (states.contains(WidgetState.pressed)) {
+            return ink.withValues(alpha: 0.18);
+          }
+          if (states.contains(WidgetState.hovered)) {
+            return ink.withValues(alpha: 0.10);
+          }
+          return null;
+        });
     final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.cardRadius),
       side: tokens.cardBorder,
@@ -137,21 +103,24 @@ class AppTheme {
     );
     final fieldBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(tokens.fieldRadius),
-      borderSide: BorderSide(color: tokens.border),
+      borderSide: BorderSide(color: tokens.outline),
     );
     return ThemeData(
       useMaterial3: true,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       colorScheme: scheme,
       extensions: [tokens],
-      fontFamily: 'Inter',
+      fontFamily: CampusTokens.bodyFont,
+      fontFamilyFallback: CampusTokens.fontFallback,
+      iconTheme: IconThemeData(color: tokens.secondary, size: tokens.iconSize),
       textTheme: text,
       scaffoldBackgroundColor: tokens.background,
       appBarTheme: AppBarTheme(
         backgroundColor: tokens.background,
         foregroundColor: tokens.text,
         surfaceTintColor: tokens.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+        elevation: tokens.flatElevation,
+        scrolledUnderElevation: tokens.flatElevation,
         centerTitle: false,
         titleTextStyle: text.titleLarge,
         toolbarHeight: tokens.categoryDiameter,
@@ -159,8 +128,8 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: tokens.surface,
         surfaceTintColor: tokens.transparent,
-        elevation: tokens.isDark ? 0 : 1,
-        shadowColor: tokens.photoInk.withValues(alpha: 0.06),
+        elevation: tokens.cardElevation,
+        shadowColor: tokens.shadow,
         margin: EdgeInsets.only(bottom: tokens.space16),
         shape: cardShape,
       ),
@@ -172,38 +141,48 @@ class AppTheme {
         border: fieldBorder,
         enabledBorder: fieldBorder,
         focusedBorder: fieldBorder.copyWith(
-          borderSide: BorderSide(color: tokens.accent),
+          borderSide: BorderSide(
+            color: tokens.accent,
+            width: tokens.focusWidth,
+          ),
         ),
+        errorBorder: fieldBorder.copyWith(
+          borderSide: BorderSide(color: tokens.error),
+        ),
+        focusedErrorBorder: fieldBorder.copyWith(
+          borderSide: BorderSide(color: tokens.error, width: tokens.focusWidth),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: tapSize,
+          iconSize: tokens.iconSize,
+        ).copyWith(overlayColor: interaction(tokens.accent)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: Size(tokens.tapExtent, tokens.tapExtent),
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.space16,
-            vertical: tokens.space8,
-          ),
+          minimumSize: tapSize,
+          padding: buttonPadding,
           shape: pillShape,
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(overlayColor: interaction(tokens.onAccent)),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: tokens.surface,
-          minimumSize: Size(tokens.tapExtent, tokens.tapExtent),
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.space16,
-            vertical: tokens.space8,
-          ),
+          minimumSize: tapSize,
+          padding: buttonPadding,
           shape: pillShape,
           side: BorderSide(color: tokens.accent),
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(overlayColor: interaction(tokens.accent)),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: Size(tokens.tapExtent, tokens.tapExtent),
+          minimumSize: tapSize,
+          padding: buttonPadding,
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(overlayColor: interaction(tokens.accent)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: tokens.surface,
@@ -227,29 +206,40 @@ class AppTheme {
         style: ButtonStyle(textStyle: WidgetStatePropertyAll(text.labelMedium)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: tokens.surface,
+        backgroundColor: CampusTokens.charcoal,
         surfaceTintColor: tokens.transparent,
         height: tokens.categoryDiameter + tokens.space16,
-        indicatorColor: tokens.accent,
+        indicatorColor: CampusTokens.navigationSelected,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected)
-                ? tokens.onAccent
-                : tokens.secondary,
+            size: tokens.iconSize,
+            color: CampusTokens.navigationInk,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => text.labelSmall?.copyWith(
-            color: states.contains(WidgetState.selected)
-                ? tokens.accent
-                : tokens.secondary,
+            color: CampusTokens.navigationInk,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
           ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: tokens.surface,
         indicatorColor: tokens.accent,
-        selectedIconTheme: IconThemeData(color: tokens.onAccent),
+        selectedIconTheme: IconThemeData(
+          color: tokens.onAccent,
+          size: tokens.iconSize,
+        ),
+        unselectedIconTheme: IconThemeData(
+          color: tokens.secondary,
+          size: tokens.iconSize,
+        ),
+        selectedLabelTextStyle: text.labelSmall?.copyWith(color: tokens.accent),
+        unselectedLabelTextStyle: text.labelSmall?.copyWith(
+          color: tokens.secondary,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: tokens.surface,

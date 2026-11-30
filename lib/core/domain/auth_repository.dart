@@ -9,3 +9,9 @@ abstract interface class AuthRepository {
   Future<void> resetPassword(String email);
   Future<void> signOut();
 }
+
+/// An account login instance, distinct from another login with the same UID.
+class ProfileSession {
+  ProfileSession(this.uid);
+  final String uid;
+}

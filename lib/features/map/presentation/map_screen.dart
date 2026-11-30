@@ -462,25 +462,25 @@ class _Availability extends StatelessWidget {
   final RoomSchedule schedule;
   @override
   Widget build(BuildContext context) {
-    final t = CampusTokens.of(context), l = strings(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(switch (schedule.availability) {
-          RoomAvailability.free => Icons.check_circle_outline_rounded,
-          RoomAvailability.occupied => Icons.schedule_rounded,
-          RoomAvailability.unknown => Icons.help_outline_rounded,
-        }, color: schedule.isFree ? t.readableSupportive : t.accent),
-        SizedBox(width: t.space8),
-        Expanded(
-          child: Text(switch (schedule.availability) {
-            RoomAvailability.free => l.mapFree,
-            RoomAvailability.occupied => l.mapOccupied,
-            RoomAvailability.unknown => l.mapAvailabilityUnknown,
-          }, style: Theme.of(context).textTheme.titleSmall),
-        ),
-      ],
-    );
+    final l = strings(context);
+    final (label, icon, tone) = switch (schedule.availability) {
+      RoomAvailability.free => (
+        l.mapFree,
+        Icons.check_circle_outline_rounded,
+        CampusStatusTone.success,
+      ),
+      RoomAvailability.occupied => (
+        l.mapOccupied,
+        Icons.schedule_rounded,
+        CampusStatusTone.warning,
+      ),
+      RoomAvailability.unknown => (
+        l.mapAvailabilityUnknown,
+        Icons.help_outline_rounded,
+        CampusStatusTone.neutral,
+      ),
+    };
+    return ui.StatusIndicator(label: label, icon: icon, tone: tone);
   }
 }
 

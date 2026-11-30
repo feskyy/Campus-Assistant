@@ -11,10 +11,14 @@ class HeroBanner extends StatelessWidget {
     required this.subtitle,
     this.icon = Icons.school_rounded,
     this.action,
+    this.eyebrow,
+    this.illustration,
+    this.secondaryAction,
   });
   final String title, subtitle;
   final IconData icon;
-  final Widget? action;
+  final Widget? action, illustration, secondaryAction;
+  final String? eyebrow;
   @override
   Widget build(BuildContext context) {
     final t = CampusTokens.of(context);
@@ -29,20 +33,57 @@ class HeroBanner extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: t.accent),
-            SizedBox(height: t.space16),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(color: t.text),
-            ),
+            if (eyebrow case final label?)
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: t.accent),
+              )
+            else
+              Icon(icon, color: t.accent),
             SizedBox(height: t.space8),
-            Text(
-              subtitle,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: t.text),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final details = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(color: t.text),
+                    ),
+                    SizedBox(height: t.space8),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: t.text),
+                    ),
+                  ],
+                );
+                if (illustration == null ||
+                    constraints.maxWidth < t.compactListingWidth) {
+                  return details;
+                }
+                return Row(
+                  children: [
+                    Expanded(child: details),
+                    SizedBox(width: t.space8),
+                    SizedBox(
+                      width: t.categoryDiameter + t.space24,
+                      child: illustration,
+                    ),
+                  ],
+                );
+              },
             ),
-            if (action != null) ...[SizedBox(height: t.space16), action!],
+            if (action != null || secondaryAction != null) ...[
+              SizedBox(height: t.space16),
+              Wrap(
+                spacing: t.space8,
+                runSpacing: t.space4,
+                children: [?action, ?secondaryAction],
+              ),
+            ],
           ],
         ),
       ),

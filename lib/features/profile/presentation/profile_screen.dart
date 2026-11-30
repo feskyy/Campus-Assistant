@@ -9,7 +9,6 @@ import 'package:campus_assistant/l10n/app_localizations.dart';
 import 'package:campus_assistant/core/di/firebase_providers.dart';
 import 'package:campus_assistant/core/router/routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:campus_assistant/core/data/notifications.dart';
 import 'package:campus_assistant/core/data/app_settings.dart';
 import 'package:campus_assistant/core/data/auth_state.dart';
 import 'package:campus_assistant/core/data/firebase_services.dart'
@@ -232,6 +231,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                   leading: const Icon(Icons.language_outlined),
                   title: Text(AppLocalizations.of(context)!.language),
                   subtitle: DropdownButton<String>(
+                    isExpanded: true,
                     value: settings.localeCode,
                     items: const [
                       DropdownMenuItem(value: 'ru', child: Text('Русский')),
@@ -249,7 +249,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
                 const Divider(indent: 56),
-                if (user != null && androidPushSupported)
+                if (user != null && session != null && androidPushSupported)
                   SwitchListTile(
                     title: Text(tr(context, 'Push-уведомления')),
                     secondary: const Icon(Icons.notifications_none_rounded),
@@ -259,12 +259,54 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                     onChanged: busy
                         ? null
                         : (enabled) => perform(() async {
-                            await ref
-                                .read(notificationServiceProvider)
-                                .setEnabled(user.uid, enabled);
-                            await ref
-                                .read(appSettingsProvider.notifier)
-                                .setNotifications(enabled, owner: user.uid);
+                            final auth = ref.read(
+                              authProfileStateProvider.notifier,
+                            );
+                            final repository = ref.read(
+                              notificationRepositoryProvider,
+                            );
+                            final settings = ref.read(
+                              appSettingsProvider.notifier,
+                            );
+                            var accepting = true;
+                            bool isCurrent() =>
+                                accepting && auth.isCurrent(session);
+                            if (enabled) {
+                              await repository
+                                  .enable(session, isCurrent)
+                                  .timeout(
+                                    const Duration(seconds: 10),
+                                    onTimeout: () {
+                                      accepting = false;
+                                      unawaited(
+                                        repository
+                                            .disable(session)
+                                            .catchError((Object _) {}),
+                                      );
+                                      throw TimeoutException(
+                                        'Notification registration',
+                                      );
+                                    },
+                                  );
+                              if (isCurrent()) {
+                                await settings.setNotifications(
+                                  true,
+                                  owner: session.uid,
+                                  isCurrent: isCurrent,
+                                );
+                              }
+                            } else {
+                              final cleanup = repository.disable(session);
+                              // Turn off local delivery even when cloud deletion fails.
+                              await Future.wait<void>([
+                                settings.setNotifications(
+                                  false,
+                                  owner: session.uid,
+                                  isCurrent: isCurrent,
+                                ),
+                                cleanup.timeout(const Duration(seconds: 3)),
+                              ]);
+                            }
                           }),
                   )
                 else
@@ -311,7 +353,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                 ),
               ],
             ),
-            if (busy || savingName) const LinearProgressIndicator(),
+            if (busy || savingName) const ui.CampusLoadingBar(),
             SizedBox(height: CampusTokens.of(context).space8),
             OutlinedButton.icon(
               icon: const Icon(Icons.logout_rounded),

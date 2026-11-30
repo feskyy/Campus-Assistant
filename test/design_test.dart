@@ -1,3 +1,5 @@
+import 'package:campus_assistant/core/data/campus_state.dart';
+
 import 'image_test_support.dart';
 
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
@@ -30,24 +32,24 @@ void main() {
         ].map((color) => color.toARGB32()).toList(),
         theme.brightness == Brightness.light
             ? [
-                0xFFF7F8FC,
+                0xFFF5F5FA,
                 0xFFFFFFFF,
-                0xFFEEF0F7,
-                0xFFE5EAF2,
-                0xFF172033,
-                0xFF63738A,
-                0xFF635BDB,
+                0xFFF2EDF8,
+                0xFFDED6E8,
+                0xFF151632,
+                0xFF514861,
+                0xFF5B46A6,
                 0xFFFFFFFF,
               ]
             : [
-                0xFF0B1020,
-                0xFF141B2D,
-                0xFF1B253A,
-                0xFF2A3448,
-                0xFFF8FAFC,
-                0xFF94A3B8,
-                0xFF8B7CFF,
-                0xFF08142E,
+                0xFF151632,
+                0xFF201F3B,
+                0xFF2C284A,
+                0xFF494361,
+                0xFFF8F4FD,
+                0xFFD2C7E1,
+                0xFFC8A9F3,
+                0xFF151632,
               ],
       );
 
@@ -227,7 +229,12 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          clockProvider.overrideWith(
+            (_) => Stream.value(DateTime(2026, 10, 12, 8, 35)),
+          ),
+        ],
         child: const CampusAssistantApp(),
       ),
     );
@@ -249,13 +256,13 @@ void main() {
     await settleCampus(tester);
     expect(find.byType(AlertDialog), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('Ближайшие события'),
+      find.text('В кампусе'),
       150,
       scrollable: find.byType(Scrollable).first,
     );
     await settleCampus(tester);
     final section = find.ancestor(
-      of: find.text('Ближайшие события'),
+      of: find.text('В кампусе'),
       matching: find.byType(SectionHeader),
     );
     await tester.tap(find.descendant(of: section, matching: find.text('Все')));

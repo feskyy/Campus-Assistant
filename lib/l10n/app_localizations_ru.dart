@@ -396,6 +396,63 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get designPalette => 'Цветовая палитра';
+
+  @override
+  String get designTypography => 'Типографика';
+
+  @override
+  String get designButtons => 'Кнопки';
+
+  @override
+  String get designSecondary => 'Вторичная';
+
+  @override
+  String get designOutline => 'Контурная';
+
+  @override
+  String get designTextAction => 'Текстовая';
+
+  @override
+  String get designDisabled => 'Недоступна';
+
+  @override
+  String get designInputs => 'Поля ввода';
+
+  @override
+  String get designSearch => 'Поиск по кампусу';
+
+  @override
+  String get designFieldError => 'Проверьте номер аудитории';
+
+  @override
+  String get designCards => 'Карточки';
+
+  @override
+  String get designLesson => 'Введение в дизайн';
+
+  @override
+  String get designTeacher => 'Алекс Морган';
+
+  @override
+  String get designTask => 'Подготовиться к семинару';
+
+  @override
+  String get designNavigation => 'Навигация';
+
+  @override
+  String get designDialog => 'Диалог';
+
+  @override
+  String get designSheet => 'Нижняя панель';
+
+  @override
+  String get designLoading => 'Загрузка расписания';
+
+  @override
+  String get designOffline => 'Офлайн · сохранённое расписание';
+
+  @override
   String get designTitle => 'Витрина компонентов';
 
   @override
@@ -855,6 +912,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tasksCollapse => 'Свернуть';
+
+  @override
+  String get homeLessonDetails => 'О занятии';
+
+  @override
+  String get homeNoRemainingClasses => 'Других занятий сегодня нет';
 
   @override
   String get homeCampusNews => 'В кампусе';

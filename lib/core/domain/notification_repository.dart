@@ -1,5 +1,9 @@
+import 'auth_repository.dart';
+
+typedef PushEvent = ({Map<String, Object?> data, String? text, bool opened});
+
 abstract interface class NotificationRepository {
-  Future<void> setEnabled(String uid, bool enabled);
-  Stream<String> messages(String uid);
-  Stream<Map<String, Object?>> openedMessages();
+  Future<void> enable(ProfileSession session, bool Function() isCurrent);
+  Future<void> disable(ProfileSession session);
+  Stream<PushEvent> events(ProfileSession session, bool Function() isCurrent);
 }

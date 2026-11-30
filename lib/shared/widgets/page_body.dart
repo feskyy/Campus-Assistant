@@ -2,7 +2,11 @@ import 'package:campus_assistant/core/theme/campus_tokens.dart';
 import 'package:flutter/material.dart';
 
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.child, this.maxWidth = 800});
+  const PageBody({
+    super.key,
+    required this.child,
+    this.maxWidth = CampusTokens.pageWidth,
+  });
   final Widget child;
   final double maxWidth;
   @override
@@ -38,7 +42,7 @@ class PageIntro extends StatelessWidget {
         padding: EdgeInsets.all(t.space24),
         decoration: BoxDecoration(
           gradient: t.heroGradient,
-          borderRadius: BorderRadius.circular(t.cardRadius),
+          borderRadius: BorderRadius.circular(t.heroRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
