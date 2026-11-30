@@ -308,12 +308,6 @@ abstract class AppLocalizations {
   /// **'Добавить в избранное'**
   String get uiSaveToFavorites10;
 
-  /// No description provided for @uiWeekStateManagement11.
-  ///
-  /// In ru, this message translates to:
-  /// **'Неделя 3: состояние'**
-  String get uiWeekStateManagement11;
-
   /// No description provided for @uiSchedule12.
   ///
   /// In ru, this message translates to:

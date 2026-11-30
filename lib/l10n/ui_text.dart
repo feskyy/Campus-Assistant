@@ -24,7 +24,6 @@ String tr(BuildContext context, String message) {
     "В избранное" => l10n.uiAddToFavorites8,
     "В избранном" => l10n.uiSavedToFavorites9,
     "Добавить в избранное" => l10n.uiSaveToFavorites10,
-    "Неделя 3: состояние" => l10n.uiWeekStateManagement11,
     "Расписание" => l10n.uiSchedule12,
     "Учебная группа" => l10n.uiStudyGroup13,
     "Свободный день" => l10n.uiFreeDay14,

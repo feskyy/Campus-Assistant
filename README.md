@@ -91,6 +91,8 @@ flutter run -d <android-device-id> --dart-define-from-file=firebase-config.json
 
 Android может показать системное уведомление с блоком `notification` в фоне до выполнения Dart и сохранить ранее показанное уведомление в шторке. Для данных аккаунта используйте сообщения `data-only` без системного текста. Текущий фоновый обработчик сам системные уведомления из `data-only` не создаёт.
 
+Ветка ориентирована на Android и Web. Конфигурация iOS сохранена для дальнейшей разработки.
+
 ## Android release
 
 Версия задаётся в `pubspec.yaml` как `1.0.0+2`, где `2` — номер сборки. Release подписывается upload-ключом. Для существующей карточки используйте её ключ. Если это первая публикация и ключа ещё нет, создайте его интерактивно из каталога проекта:
@@ -147,7 +149,6 @@ assets/       шрифты и изображения
 test/        модульные, виджетные и REST-тесты
 integration_test/ сквозные тесты на Android
 tooling/     генераторы данных и проверки Firebase Rules
-docs/sketches/ эскизы экранов
 docs/release/  материалы релиза и публикации
 ```
 
@@ -263,10 +264,16 @@ GitHub Secrets для этого workflow не нужны. APK проверяе�
 
 ## Документация
 
+- Учебные упражнения и эскизы сохранены в ветке `checkpoint/pre-2.0`.
 - [Демонстрационные данные API](backend/campus_demo.json)
 - [Пример конфигурации Firebase Web](firebase-web-config.example.json)
-- [Эскизы экранов](docs/sketches/README.md)
 - [Реестр изображений](assets/images/manifest.json), [авторство](CREDITS.md)
 - [Дизайн-система и токены](lib/core/theme/campus_tokens.dart)
+
+Витрина компонентов запускается отдельно от приложения и использует локальные данные:
+
+```powershell
+flutter run -d chrome -t tooling/ui_preview.dart
+```
 
 При выборе функций рассматривались [TUM Campus App](https://github.com/TUM-Dev/campus_flutter), [Atılım Schedule](https://www.atilim.edu.tr/atilim-schedule_base/header_en.php) и [приложение Nazareth University](https://naz.teamdynamix.com/TDClient/2774/Portal/KB/ArticleDet?ID=151350): поиск аудиторий, расписание, новости и события. Код этих проектов не использовался.

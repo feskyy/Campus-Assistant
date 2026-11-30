@@ -5,9 +5,7 @@ abstract final class Routes {
       schedule = 'schedule',
       feed = 'feed',
       map = 'map',
-      profile = 'profile',
-      week3 = 'week3',
-      design = 'design';
+      profile = 'profile';
   static const news = 'news',
       event = 'event',
       lesson = 'lesson',
@@ -21,8 +19,6 @@ abstract final class Routes {
     feed: '/feed',
     map: '/map',
     profile: '/profile',
-    week3: '/learning/week3',
-    design: '/learning/design',
     news: '/news/:id',
     event: '/event/:id',
     lesson: '/lesson/:id',

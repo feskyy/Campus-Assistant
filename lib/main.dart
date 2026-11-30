@@ -3,11 +3,9 @@ import 'package:campus_assistant/core/di/auth_providers.dart'
     show profileSessionProvider;
 import 'package:campus_assistant/features/schedule/presentation/entity_detail_screen.dart';
 import 'package:campus_assistant/core/theme/campus_tokens.dart';
-import 'package:campus_assistant/learning/design/design_showcase_screen.dart';
 import 'package:campus_assistant/l10n/app_localizations.dart';
 import 'package:campus_assistant/core/router/routes.dart';
 import 'package:campus_assistant/core/presentation/not_found_screen.dart';
-import 'package:campus_assistant/learning/week3/favorite_demos.dart';
 import 'package:campus_assistant/core/presentation/startup_screen.dart';
 import 'package:campus_assistant/core/data/notifications.dart';
 
@@ -51,16 +49,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        name: Routes.design,
-        path: Routes.paths[Routes.design]!,
-        builder: (_, _) => const DesignShowcaseScreen(),
-      ),
-      GoRoute(
-        name: Routes.week3,
-        path: Routes.paths[Routes.week3]!,
-        builder: (_, _) => const Week3Screen(),
-      ),
       GoRoute(
         name: Routes.login,
         path: Routes.paths[Routes.login]!,

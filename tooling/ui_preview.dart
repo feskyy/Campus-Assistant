@@ -48,8 +48,9 @@ class _LongLessonPreview extends CampusController {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final screen = Uri.base.queryParameters['screen'] ?? Routes.design;
-  if (screen == Routes.design) {
+  const design = 'design';
+  final screen = Uri.base.queryParameters['screen'] ?? design;
+  if (screen == design) {
     runApp(
       MaterialApp(
         theme: AppTheme.light,

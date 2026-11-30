@@ -112,7 +112,7 @@ try {
   };
   const screens = tasksOnly ? [] : daily ? [['home',''],['schedule',''],['feed','']] : mapRooms ? [['map','']] : process.argv.includes('--editorial')
     ? [['feed',''],['event','e1']]
-    : [['login',''],['home',''],['schedule',''],['feed',''],['profile',''],['map',''],['news','n1'],['event','e1'],['lesson','l1'],['subject','math'],['teacher','ivanov'],['week3',''],['design','']];
+    : [['login',''],['home',''],['schedule',''],['feed',''],['profile',''],['map',''],['news','n1'],['event','e1'],['lesson','l1'],['subject','math'],['teacher','ivanov'],['design','']];
   for(const theme of ['light','dark']){
     for(const [screen,id] of screens){
       await send('Page.navigate',{url:url+'/?theme='+theme+'&screen='+screen+'&id='+id+(daily?'&at=2026-10-12T08:35:00':mapRooms?'&at=2026-10-12T09:30:00':'')});

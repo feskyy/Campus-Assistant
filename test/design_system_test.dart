@@ -351,7 +351,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-    'settings information opens named design route with both themes',
+    'profile hides the standalone design showcase and both gallery themes render',
     (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
@@ -375,14 +375,26 @@ void main() {
       await tester.pumpAndSettle();
       container.read(routerProvider).goNamed(Routes.profile);
       await tester.pumpAndSettle();
-      final link = find.text('Витрина компонентов');
-      await tester.scrollUntilVisible(
-        link,
-        200,
-        scrollable: find.byType(Scrollable).last,
+      final locale = AppLocalizations.of(
+        tester.element(find.byType(Scaffold).first),
+      )!;
+      final profileContents = find.text(
+        locale.designTitle,
+        skipOffstage: false,
       );
-      await tester.pumpAndSettle();
-      await tester.tap(link);
+      expect(profileContents, findsNothing);
+      expect(Routes.paths, isNot(contains('design')));
+      expect(Routes.paths, isNot(contains('week3')));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ru'),
+          home: const DesignShowcaseScreen(),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DesignShowcaseScreen), findsOneWidget);
       expect(find.text('Светлая тема'), findsOneWidget);

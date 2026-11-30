@@ -127,9 +127,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uiSaveToFavorites10 => 'Добавить в избранное';
 
   @override
-  String get uiWeekStateManagement11 => 'Неделя 3: состояние';
-
-  @override
   String get uiSchedule12 => 'Расписание';
 
   @override

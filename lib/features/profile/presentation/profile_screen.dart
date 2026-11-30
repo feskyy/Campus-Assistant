@@ -321,15 +321,6 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
               title: tr(context, 'Информация'),
               children: [
                 ListTile(
-                  leading: const Icon(Icons.palette_rounded),
-                  title: Text(strings(context).designTitle),
-                  onTap: () => context.pushNamed(Routes.design),
-                ),
-                ListTile(
-                  title: Text(tr(context, 'Неделя 3: состояние')),
-                  onTap: () => context.pushNamed(Routes.week3),
-                ),
-                ListTile(
                   leading: const Icon(Icons.info_outline_rounded),
                   title: Text(tr(context, 'О приложении')),
                   trailing: const Icon(Icons.chevron_right_rounded, size: 18),

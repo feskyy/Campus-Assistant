@@ -125,9 +125,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiSaveToFavorites10 => 'Save to favorites';
 
   @override
-  String get uiWeekStateManagement11 => 'Week 3: state management';
-
-  @override
   String get uiSchedule12 => 'Schedule';
 
   @override
